@@ -72,3 +72,4 @@ public/_notion/
 
 # Archivos fuente pesados (modelos 3D sin optimizar): no van al repo ni a la web
 fuentes-3d/
+tutorial-video/
