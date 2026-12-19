@@ -11,7 +11,8 @@ import type { FormatoProps } from './tipos';
  */
 const { entry, pilar, autor, html, relacionadas, pilares } = Astro.props as FormatoProps;
 const d = entry.data;
-const { cifras, html: texto } = extraerCifras(html);
+const extraido = d.cifrasDestacadas.length > 0 ? { cifras: d.cifrasDestacadas, html } : extraerCifras(html);
+const { cifras, html: texto } = extraido;
 ---
 
 <article>

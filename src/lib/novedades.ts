@@ -1,4 +1,4 @@
-import type { Formato } from './notion/schemas';
+import type { Formato } from './cms/schemas';
 
 /**
  * Funciones puras para ordenar y agrupar novedades (sirven para cualquier página).

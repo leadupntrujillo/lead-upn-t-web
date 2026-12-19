@@ -12,7 +12,8 @@ import type { FormatoProps } from './tipos';
  */
 const { entry, pilar, autor, html, relacionadas, pilares } = Astro.props as FormatoProps;
 const d = entry.data;
-const { cita, html: texto } = extraerCita(html);
+const extraido = d.fraseDestacada ? { cita: d.fraseDestacada, html } : extraerCita(html);
+const { cita, html: texto } = extraido;
 ---
 
 <article>
