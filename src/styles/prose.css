@@ -1,6 +1,6 @@
 /*
- * Estilos del texto que viene de Notion (HTML generado en src/lib/notion/blocks.ts).
- * Los encabezados de Notion bajan un nivel: Encabezado 1 → h2, 2 → h3, 3 → h4.
+ * Estilos del cuerpo enriquecido (Portable Text de Sanity y bloques de Notion).
+ * Los encabezados del cuerpo van de h2 a h4 (el título de la página es h1).
  */
 .prose {
 	max-width: var(--lectura);
@@ -197,3 +197,103 @@
 .prose .nt-purple_background { background: #eadffa; }
 .prose .nt-pink_background { background: #fbe0ee; }
 .prose .nt-red_background { background: #fce0e2; }
+
+/* ---------- Bloques editoriales "LEGO" (Sanity Portable Text) ---------- */
+
+.prose .callout--destacado {
+	background: var(--marino);
+	color: var(--blanco);
+}
+.prose .callout--alerta {
+	background: #fdf3cc;
+	color: #5c4300;
+}
+.prose .callout--tip {
+	background: #def3e4;
+	color: #164e2a;
+}
+
+.prose .cita-lego {
+	margin: 1.75rem 0;
+	padding: 1.5rem 1.75rem;
+	border-radius: 1rem;
+	background: var(--blanco);
+	border-left: 5px solid transparent;
+	border-image: var(--degradado-vertical) 1;
+	box-shadow: var(--sombra);
+}
+.prose .cita-lego blockquote {
+	padding: 0;
+	border: 0;
+	font-size: 1.25rem;
+	font-weight: 600;
+	line-height: 1.5;
+	color: var(--marino);
+}
+.prose .cita-lego figcaption {
+	margin-top: 0.75rem;
+	font-size: 0.875rem;
+	font-weight: 600;
+	color: var(--tinta-suave);
+}
+.prose .cita-lego figcaption span {
+	font-weight: 400;
+}
+
+.prose .cifras-lego {
+	display: grid;
+	gap: 1rem;
+	grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+	margin-block: 1.75rem;
+	padding: 1.35rem 1.5rem;
+	border-radius: 1rem;
+	background: var(--marino);
+	color: var(--blanco);
+	list-style: none;
+}
+.prose .cifras-lego li {
+	margin: 0;
+	padding-top: 0.65rem;
+	border-top: 3px solid transparent;
+	border-image: var(--degradado) 1;
+	display: grid;
+	gap: 0.25rem;
+	align-content: start;
+}
+.prose .cifras-lego strong {
+	font-family: var(--f-display);
+	font-weight: 400;
+	font-size: clamp(2.25rem, 5vw, 3.25rem);
+	line-height: 1;
+	background: var(--degradado);
+	-webkit-background-clip: text;
+	background-clip: text;
+	color: transparent;
+}
+.prose .cifras-lego span {
+	font-size: 0.875rem;
+	line-height: 1.4;
+	color: rgb(255 255 255 / 0.85);
+}
+
+.prose .cta-lego {
+	margin-block: 1.5rem;
+}
+.prose .cta-lego a {
+	text-decoration: none;
+}
+
+.prose .resaltado {
+	padding: 0.05em 0.3em;
+	border-radius: 0.25rem;
+	background: #fbe0ee;
+	color: var(--marino);
+}
+
+.prose .imagen-amplia {
+	margin-block: 1.75rem;
+}
+.prose .imagen-amplia img {
+	border-radius: 0.85rem;
+	box-shadow: var(--sombra);
+}

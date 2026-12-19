@@ -14,7 +14,10 @@
     "check": "astro check",
     "test": "vitest run",
     "sync": "astro sync",
-    "iconos": "node scripts/iconos.mjs"
+    "iconos": "node scripts/iconos.mjs",
+    "studio:dev": "pnpm --dir studio dev",
+    "studio:build": "pnpm --dir studio build",
+    "studio:deploy": "pnpm --dir studio deploy"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.19",
@@ -22,7 +25,10 @@
     "@fontsource/anton": "^5.3.0",
     "@fontsource/poppins": "^5.3.0",
     "@notionhq/client": "^5.31.1",
+    "@portabletext/to-html": "^6.0.0",
     "@resvg/resvg-js": "^2.6.2",
+    "@sanity/client": "^8.18.0",
+    "@sanity/image-url": "^2.2.0",
     "astro": "^7.4.13",
     "satori": "^0.63.2",
     "sharp": "^0.34.5",

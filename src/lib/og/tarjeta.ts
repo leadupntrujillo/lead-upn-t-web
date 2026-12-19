@@ -118,8 +118,21 @@ export interface TarjetaNovedad {
 	titulo: string;
 	/** "Evento · 22 may" */
 	etiqueta: string;
-	/** Ruta en disco de la foto (ya optimizada) o null. */
+	/** Ruta en disco de la foto (ya optimizada), URL HTTPS (p. ej. Sanity CDN) o null. */
 	foto: string | null;
+}
+
+async function cargarFoto(origen: string): Promise<Buffer | null> {
+	if (/^https?:\/\//i.test(origen)) {
+		try {
+			const res = await fetch(origen, { signal: AbortSignal.timeout(10_000) });
+			if (!res.ok) return null;
+			return Buffer.from(await res.arrayBuffer());
+		} catch {
+			return null;
+		}
+	}
+	return existsSync(origen) ? readFile(origen) : null;
 }
 
 /** Tamaño del título según su largo, para que siempre quepa en 4 líneas. */
@@ -134,9 +147,12 @@ export function tamanoTitulo(titulo: string, conFoto: boolean): number {
 export async function tarjetaNovedad(t: TarjetaNovedad): Promise<Buffer> {
 	const { simbolo } = await cargarRecursos();
 	let foto: string | null = null;
-	if (t.foto && existsSync(t.foto)) {
-		const jpg = await sharp(t.foto).resize(FOTO, ALTO, { fit: 'cover', position: 'attention' }).jpeg({ quality: 82 }).toBuffer();
-		foto = `data:image/jpeg;base64,${jpg.toString('base64')}`;
+	if (t.foto) {
+		const raw = await cargarFoto(t.foto);
+		if (raw) {
+			const jpg = await sharp(raw).resize(FOTO, ALTO, { fit: 'cover', position: 'attention' }).jpeg({ quality: 82 }).toBuffer();
+			foto = `data:image/jpeg;base64,${jpg.toString('base64')}`;
+		}
 	}
 	const ancho = foto ? ANCHO - FOTO : ANCHO;
 
