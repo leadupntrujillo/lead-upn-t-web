@@ -3,12 +3,13 @@
 Responde siempre en español. Usa `pnpm` (nunca npm/yarn). Los `git push` los hace el usuario: solo commits locales. Nunca commitear `.env` ni pegar tokens en el chat.
 
 ## Qué es
-Web de la organización estudiantil LEAD (UPN Trujillo). Astro 6 estático (SSG), contenido desde Notion, hosting en Cloudflare Pages. Sin framework CSS por ahora; el frontend se construye después del backend.
+Web de la organización estudiantil LEAD (UPN Trujillo). Astro 7 estático (SSG), hosting en Cloudflare. En la rama `feat/sanity-cms` el CMS es **Sanity** (`projectId: g45rwqx9`, panel editorial en `studio/`, ver `docs/sanity-cms.md`), manteniendo compatibilidad con Notion vía `CMS_SOURCE=notion` hasta el cutover final. Sin framework CSS.
 
-## Arquitectura (backend = lectura de Notion en tiempo de build)
+## Arquitectura (backend = lectura de CMS en tiempo de build)
 ```
-Notion (Centro de Datos - LEAD)
-  → loaders de Content Layer   src/lib/notion/
+Sanity Studio (`studio/`, proyecto `g45rwqx9`)  [o Notion si CMS_SOURCE=notion]
+  → loaders de Content Layer   src/lib/sanity/ (y respaldo src/lib/notion/)
+  → tipos y formatos comunes   src/lib/cms/
   → colecciones tipadas        src/content.config.ts
   → páginas Astro              src/pages/
 ```
@@ -64,4 +65,4 @@ El vault está en `C:\REPOS\CEREBRO`. Nota del proyecto: `10-Proyectos/LEAD_UPN/
 - `pnpm add` falla en esta máquina (error `reading 'manifest'` de pnpm 10.22): agrega la dependencia a `package.json` a mano y corre `pnpm install`.
 
 ## Comandos
-`pnpm dev` · `pnpm build` · `pnpm check` (tipos) · `pnpm test` (vitest) · `pnpm sync` (re-sincroniza Notion) · `pnpm iconos` (íconos desde el símbolo).
+`pnpm dev` · `pnpm build` · `pnpm check` (tipos) · `pnpm test` (vitest) · `pnpm sync` (re-sincroniza CMS) · `pnpm iconos` (íconos desde el símbolo) · `pnpm studio:dev` · `pnpm studio:build` · `pnpm studio:deploy`.

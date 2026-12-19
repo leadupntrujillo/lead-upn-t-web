@@ -8,6 +8,9 @@ jobs:
   calidad:
     runs-on: ubuntu-latest
     env:
+      CMS_SOURCE: sanity
+      SANITY_PROJECT_ID: ${{ vars.SANITY_PROJECT_ID || 'g45rwqx9' }}
+      SANITY_DATASET: ${{ vars.SANITY_DATASET || 'production' }}
       NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
       NOTION_NOVEDADES_ID: ${{ secrets.NOTION_NOVEDADES_ID }}
       NOTION_PILARES_ID: ${{ secrets.NOTION_PILARES_ID }}
