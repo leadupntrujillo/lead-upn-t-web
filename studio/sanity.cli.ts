@@ -11,6 +11,7 @@ export default defineCliConfig({
 	 */
 	studioHost: 'leadupn',
 	deployment: {
+		appId: 'se3hl686baz3i12kdyj6ciz2',
 		autoUpdates: false,
 	},
 });
