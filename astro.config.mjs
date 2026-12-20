@@ -18,6 +18,7 @@ export default defineConfig({
 	// Dominio oficial: lo usan el sitemap, las URL canónicas y las imágenes al compartir.
 	site: 'https://leadupntrujillo.com',
 	trailingSlash: 'never',
+	prefetch: { defaultStrategy: 'hover' },
 	build: { format: 'file' },
 	// Los scripts siempre como archivos (nunca en línea): así la CSP no necesita 'unsafe-inline' para scripts.
 	vite: { build: { assetsInlineLimit: 0 } },

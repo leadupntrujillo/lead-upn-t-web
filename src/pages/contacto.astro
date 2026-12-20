@@ -84,7 +84,7 @@ const canales = [
 		padding-block: clamp(3rem, 7vw, 5.5rem) clamp(3.5rem, 8vw, 7rem);
 	}
 	.contacto__intro {
-		flex: 1 1 24rem;
+		flex: 1 1 min(100%, 24rem);
 		display: grid;
 		gap: 1.4rem;
 		align-content: start;
@@ -102,21 +102,28 @@ const canales = [
 		color: var(--tinta-suave);
 	}
 	.canales {
-		flex: 2 1 35rem;
+		flex: 2 1 min(100%, 35rem);
 		min-width: 0;
 		list-style: none;
 		margin: 0;
 		padding: 0;
 		border-top: 2px solid var(--marino);
 	}
+	.canales li {
+		border-bottom: 1px solid var(--linea);
+	}
 	.canal {
 		display: grid;
 		grid-template-columns: 4rem 1fr auto;
 		gap: 1.5rem;
 		align-items: center;
-		padding-block: 1.75rem;
-		border-bottom: 1px solid var(--linea);
+		padding: 1.6rem 0.75rem;
+		border-radius: 0.75rem;
 		text-decoration: none;
+		transition: background-color var(--t-rapida) ease;
+	}
+	.canal:active {
+		background: rgb(236 234 248 / 0.7);
 	}
 	.canal__ico {
 		display: grid;
@@ -126,6 +133,7 @@ const canales = [
 		border-radius: 1.125rem;
 		background: var(--marino);
 		color: var(--blanco);
+		transition: transform var(--t-media) var(--ease-out);
 	}
 	.canal__ico--degradado {
 		background: var(--degradado-boton);
@@ -155,6 +163,7 @@ const canales = [
 		font-size: clamp(1.5rem, 5.5vw, 2.25rem);
 		line-height: 1.05;
 		overflow-wrap: anywhere;
+		transition: color var(--t-rapida) ease;
 	}
 	.canal__nota {
 		font-size: 0.9375rem;
@@ -163,13 +172,24 @@ const canales = [
 	.canal__ir {
 		color: var(--magenta);
 		font-weight: 700;
-		transition: transform 0.2s;
+		transition: transform var(--t-media) var(--ease-out);
 	}
 	.canal__ir::after {
 		margin-left: 0;
 	}
-	.canal:hover .canal__ir {
-		transform: translateX(6px);
+	@media (hover: hover) and (pointer: fine) {
+		.canal:hover {
+			background: rgb(236 234 248 / 0.5);
+		}
+		.canal:hover .canal__ico {
+			transform: scale(1.06);
+		}
+		.canal:hover .canal__valor {
+			color: var(--magenta);
+		}
+		.canal:hover .canal__ir {
+			transform: translateX(6px);
+		}
 	}
 	@media (max-width: 40rem) {
 		.contacto {
@@ -178,7 +198,7 @@ const canales = [
 		.canal {
 			grid-template-columns: 3.25rem 1fr auto;
 			gap: 1rem;
-			padding-block: 1.25rem;
+			padding: 1.25rem 0.5rem;
 		}
 		.canal__ico {
 			width: 3.25rem;

@@ -104,9 +104,17 @@ const iniciales = (nombre: string) =>
 	.etiquetas .pill {
 		text-decoration: none;
 	}
-	.etiquetas .pill:hover {
-		background: var(--marino);
-		color: var(--blanco);
+	@media (hover: hover) and (pointer: fine) {
+		.etiquetas .pill:hover {
+			background: var(--marino);
+			color: var(--blanco);
+		}
+	}
+	@media (pointer: coarse) {
+		.etiquetas .pill {
+			min-height: 2.5rem;
+			padding-inline: 1rem;
+		}
 	}
 	.autor {
 		display: flex;
@@ -151,6 +159,6 @@ const iniciales = (nombre: string) =>
 	.relacionadas__grid {
 		display: grid;
 		gap: 1.5rem;
-		grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
 	}
 </style>

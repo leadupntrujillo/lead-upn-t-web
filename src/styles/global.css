@@ -29,6 +29,14 @@
 	--lectura: 42rem;
 	--gutter: clamp(1rem, 4vw, 2rem);
 	--sombra: 0 1px 2px rgb(22 26 78 / 0.08), 0 12px 28px -14px rgb(22 26 78 / 0.3);
+
+	/* Curvas y tiempos de movimiento (interacciones sobrias, <300ms) */
+	--ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+	--ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+	--ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+	--t-rapida: 140ms;
+	--t-media: 220ms;
+	--t-panel: 260ms;
 }
 
 /* ---------- Base ---------- */
@@ -40,6 +48,7 @@
 
 html {
 	-webkit-text-size-adjust: 100%;
+	-webkit-tap-highlight-color: transparent;
 	scroll-behavior: smooth;
 	scroll-padding-top: 5rem;
 	/* Sin barra de desplazamiento visible (el scroll sigue funcionando) */
@@ -88,6 +97,11 @@ video {
 
 a {
 	color: inherit;
+}
+
+a,
+button {
+	touch-action: manipulation;
 }
 
 h1,
@@ -171,6 +185,19 @@ p {
 	color: var(--marino);
 	white-space: nowrap;
 }
+a.pill,
+button.pill {
+	user-select: none;
+	transition:
+		transform var(--t-rapida) var(--ease-out),
+		background-color var(--t-rapida) ease,
+		color var(--t-rapida) ease,
+		box-shadow var(--t-rapida) ease;
+}
+a.pill:active,
+button.pill:active {
+	transform: scale(0.96);
+}
 .pill--oscuro {
 	background: rgb(255 255 255 / 0.12);
 	color: var(--blanco);
@@ -195,14 +222,27 @@ p {
 	min-height: 3rem;
 	white-space: nowrap;
 	text-decoration: none;
+	user-select: none;
 	cursor: pointer;
-	transition: filter 0.15s, transform 0.15s;
+	transition:
+		transform var(--t-rapida) var(--ease-out),
+		filter var(--t-rapida) ease,
+		background-color var(--t-rapida) ease;
 }
-.btn:hover {
-	filter: brightness(1.1);
+@media (hover: hover) and (pointer: fine) {
+	.btn:hover {
+		filter: brightness(1.08);
+		transform: translateY(-1px);
+	}
+	.btn--borde:hover {
+		background: rgb(255 255 255 / 0.1);
+	}
+	.btn--borde-oscuro:hover {
+		background: rgb(22 26 78 / 0.06);
+	}
 }
 .btn:active {
-	transform: translateY(1px);
+	transform: scale(0.97);
 }
 .btn--primario {
 	background: var(--degradado-boton);
@@ -231,9 +271,17 @@ p {
 /* Flechas ">>>" de la marca: invitan a seguir deslizando */
 .flechas::after {
 	content: '>>>';
+	display: inline-block;
 	margin-left: 0.55em;
 	letter-spacing: -0.18em;
 	font-weight: 700;
+	transition: transform var(--t-media) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+	a.flechas:hover::after,
+	button.flechas:hover::after {
+		transform: translateX(4px);
+	}
 }
 
 /* Caja de palabra clave: la palabra principal dentro de un rectángulo */
@@ -303,10 +351,20 @@ p {
 	font-weight: 600;
 	text-decoration: none;
 	color: var(--magenta);
+	transition: color var(--t-rapida) ease;
 }
-.seccion__enlace:hover {
-	text-decoration: underline;
-	text-underline-offset: 0.25em;
+@media (hover: hover) and (pointer: fine) {
+	.seccion__enlace:hover {
+		text-decoration: underline;
+		text-underline-offset: 0.25em;
+	}
+}
+@media (pointer: coarse) {
+	.seccion__enlace {
+		display: inline-flex;
+		align-items: center;
+		min-height: 2.75rem;
+	}
 }
 
 .vacio {
@@ -323,4 +381,110 @@ p {
 	font-size: 0.75rem;
 	color: var(--tinta-suave);
 	text-align: right;
+}
+
+/* ---------- Transición con máscara de colores LEAD (4 secciones principales) ---------- */
+[data-seccion] {
+	position: relative;
+	--mascara-lead: var(--degradado);
+}
+[data-seccion='learn'] {
+	--mascara-lead: linear-gradient(90deg, var(--coral), var(--magenta));
+}
+[data-seccion='explore'] {
+	--mascara-lead: linear-gradient(90deg, var(--magenta), var(--morado));
+}
+[data-seccion='aspire'] {
+	--mascara-lead: linear-gradient(90deg, var(--morado), var(--magenta) 52%, var(--coral));
+}
+[data-seccion='discover'] {
+	--mascara-lead: linear-gradient(90deg, var(--coral), var(--blanco) 50%, var(--morado-claro));
+}
+
+/* Costura superior de transición en colores de marca (solo transform GPU) */
+[data-seccion]::before {
+	content: '';
+	position: absolute;
+	inset: 0 0 auto 0;
+	height: 4px;
+	z-index: 2;
+	background: var(--mascara-lead);
+	transform-origin: left center;
+	pointer-events: none;
+}
+
+/* Barrido de máscara sobre la palabra clave (.caja) y trazo de la .kicker */
+[data-seccion] .caja {
+	position: relative;
+	overflow: clip;
+}
+[data-seccion] .caja::after {
+	content: '';
+	position: absolute;
+	inset: -2px;
+	background: var(--mascara-lead);
+	transform: translateX(-105%);
+	pointer-events: none;
+}
+[data-seccion] .kicker::before {
+	transform-origin: left center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	[data-sec-estado='espera']::before,
+	[data-sec-estado='espera'] .kicker::before {
+		transform: scaleX(0);
+	}
+	[data-sec-estado='espera'] h2.titulo {
+		transform: translateY(8px);
+	}
+	[data-sec-estado='espera'] .caja::after {
+		transform: translateX(0%);
+	}
+
+	[data-sec-estado='activa']::before {
+		animation: sec-borde 520ms var(--ease-out) both;
+	}
+	[data-sec-estado='activa'] .kicker::before {
+		animation: sec-borde 420ms var(--ease-out) both;
+	}
+	[data-sec-estado='activa'] h2.titulo {
+		animation: sec-titulo 380ms var(--ease-out) both;
+	}
+	[data-sec-estado='activa'] .caja::after {
+		animation: sec-caja-mascara 540ms var(--ease-in-out) 60ms both;
+	}
+}
+
+@keyframes sec-borde {
+	from {
+		transform: scaleX(0);
+	}
+	to {
+		transform: scaleX(1);
+	}
+}
+
+@keyframes sec-titulo {
+	from {
+		transform: translateY(8px);
+	}
+	to {
+		transform: none;
+	}
+}
+
+@keyframes sec-caja-mascara {
+	from {
+		transform: translateX(0%);
+	}
+	to {
+		transform: translateX(104%);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	[data-seccion] .caja::after {
+		display: none;
+	}
 }

@@ -233,6 +233,17 @@ const ICONOS = {
 		box-shadow: 0 18px 36px -18px rgb(22 26 78 / 0.5);
 		transform: rotate(var(--giro, -2deg));
 		overflow: hidden;
+		transition: transform var(--t-panel) var(--ease-out);
+	}
+	@media (hover: hover) and (pointer: fine) {
+		.miembro:hover .miembro__marco {
+			transform: rotate(0deg) scale(1.02);
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.miembro__marco {
+			transform: none;
+		}
 	}
 	.miembro__foto {
 		display: block;
@@ -287,11 +298,20 @@ const ICONOS = {
 		background: var(--blanco);
 		box-shadow: inset 0 0 0 1px var(--linea);
 		color: var(--marino);
-		transition: box-shadow 0.15s, color 0.15s;
+		transition:
+			transform var(--t-rapida) var(--ease-out),
+			box-shadow var(--t-rapida) ease,
+			color var(--t-rapida) ease;
 	}
-	.miembro__redes a:hover {
-		color: var(--magenta);
-		box-shadow: inset 0 0 0 2px var(--magenta);
+	@media (hover: hover) and (pointer: fine) {
+		.miembro__redes a:hover {
+			transform: translateY(-2px);
+			color: var(--magenta);
+			box-shadow: inset 0 0 0 2px var(--magenta);
+		}
+	}
+	.miembro__redes a:active {
+		transform: scale(0.93);
 	}
 	.miembro__redes svg {
 		width: 1.25rem;
@@ -314,10 +334,24 @@ const ICONOS = {
 		border-radius: 1rem;
 		text-align: center;
 		text-decoration: none;
-		transition: background-color 0.15s;
+		transition:
+			transform var(--t-media) var(--ease-out),
+			background-color var(--t-rapida) ease,
+			border-color var(--t-rapida) ease;
 	}
-	.sumate:hover {
-		background: var(--lavanda);
+	@media (hover: hover) and (pointer: fine) {
+		.sumate:hover {
+			transform: translateY(-3px);
+			background: var(--lavanda);
+			border-color: var(--magenta);
+		}
+		.sumate:hover .sumate__texto::after {
+			transform: translateX(4px);
+		}
+	}
+	.sumate:active {
+		transform: scale(0.985);
+		transition-duration: var(--t-rapida);
 	}
 	.sumate__titulo {
 		font-size: clamp(2.25rem, 4vw, 2.75rem);
