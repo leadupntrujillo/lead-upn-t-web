@@ -150,7 +150,7 @@ const formas = [
 		display: grid;
 		gap: 1.1rem;
 		justify-items: start;
-		flex: 1 1 28rem;
+		flex: 1 1 min(100%, 28rem);
 	}
 	.cabeza .kicker {
 		color: var(--blanco);
@@ -162,7 +162,7 @@ const formas = [
 	.cabeza__lado {
 		display: grid;
 		gap: 1.25rem;
-		flex: 0 1 26rem;
+		flex: 0 1 min(100%, 26rem);
 		padding-bottom: 0.5rem;
 	}
 	.cabeza__texto {
@@ -203,7 +203,6 @@ const formas = [
 	}
 	.proposito__bloque {
 		display: grid;
-		gap: 1rem;
 		align-content: start;
 		gap: 1.25rem;
 		padding: clamp(1.5rem, 4vw, 2.5rem);
@@ -211,6 +210,12 @@ const formas = [
 		background: var(--blanco);
 		box-shadow: 0 24px 48px -24px rgb(22 26 78 / 0.35);
 		position: relative;
+		transition: transform var(--t-media) var(--ease-out);
+	}
+	@media (hover: hover) and (pointer: fine) {
+		.proposito__bloque:hover {
+			transform: translateY(-2px);
+		}
 	}
 	.proposito__bloque--vision {
 		background: var(--marino);

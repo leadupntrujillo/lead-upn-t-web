@@ -116,20 +116,40 @@ const formatosUsados = Object.entries(FORMATOS_INFO).filter(([id]) => novedades.
 	const sinResultados = document.querySelector<HTMLElement>('[data-sin-resultados]');
 	const bloqueEtiqueta = document.querySelector<HTMLElement>('[data-etiqueta]');
 
+	const reducido = window.matchMedia('(prefers-reduced-motion: reduce)');
+
 	function leerUrl() {
 		const params = new URLSearchParams(location.search);
 		for (const c of claves) activo[c] = params.get(c);
 	}
 
-	function pintar() {
+	function pintar(animar = false) {
 		let visibles = 0;
 		for (const item of items) {
 			const ok =
 				(!activo.pilar || item.dataset.pilar === activo.pilar) &&
 				(!activo.formato || item.dataset.formato === activo.formato) &&
 				(!activo.etiqueta || (item.dataset.etiquetas ?? '').split('|').includes(activo.etiqueta));
+			const estabaOculto = item.hidden;
 			item.hidden = !ok;
-			if (ok) visibles++;
+			if (ok) {
+				if (animar && !reducido.matches && typeof item.animate === 'function' && (estabaOculto || visibles < 8)) {
+					item.getAnimations().forEach((a) => a.cancel());
+					item.animate(
+						[
+							{ opacity: 0, transform: 'translateY(8px)' },
+							{ opacity: 1, transform: 'none' },
+						],
+						{
+							duration: 180,
+							delay: Math.min(visibles * 22, 110),
+							easing: 'cubic-bezier(0.23, 1, 0.32, 1)',
+							fill: 'backwards',
+						},
+					);
+				}
+				visibles++;
+			}
 		}
 		// El filtro activo se marca con aria-current (los enlaces no admiten aria-pressed)
 		for (const b of botones) {
@@ -163,7 +183,7 @@ const formatosUsados = Object.entries(FORMATOS_INFO).filter(([id]) => novedades.
 			const c = b.dataset.filtro as Clave;
 			activo[c] = activo[c] === b.dataset.valor ? null : (b.dataset.valor ?? null);
 			guardarUrl();
-			pintar();
+			pintar(true);
 		});
 	}
 
@@ -171,11 +191,11 @@ const formatosUsados = Object.entries(FORMATOS_INFO).filter(([id]) => novedades.
 		e.preventDefault();
 		activo.formato = null;
 		guardarUrl();
-		pintar();
+		pintar(true);
 	});
 
 	leerUrl();
-	pintar();
+	pintar(false);
 </script>
 
 <style>
@@ -233,6 +253,8 @@ const formatosUsados = Object.entries(FORMATOS_INFO).filter(([id]) => novedades.
 	}
 	/* Formatos: pastillas translúcidas; la activa es blanca */
 	.filtro {
+		display: inline-flex;
+		align-items: center;
 		padding: 0.5rem 1.05rem;
 		border-radius: 999px;
 		background: rgb(255 255 255 / 0.1);
@@ -242,11 +264,20 @@ const formatosUsados = Object.entries(FORMATOS_INFO).filter(([id]) => novedades.
 		line-height: 1.2;
 		text-decoration: none;
 		white-space: nowrap;
+		user-select: none;
 		cursor: pointer;
-		transition: background-color 0.15s;
+		transition:
+			transform var(--t-rapida) var(--ease-out),
+			background-color var(--t-rapida) ease,
+			color var(--t-rapida) ease;
 	}
-	.filtro:hover {
-		background: rgb(255 255 255 / 0.2);
+	@media (hover: hover) and (pointer: fine) {
+		.filtro:hover {
+			background: rgb(255 255 255 / 0.2);
+		}
+	}
+	.filtro:active {
+		transform: scale(0.96);
 	}
 	.filtro[aria-current='true'] {
 		background: var(--blanco);
@@ -265,18 +296,44 @@ const formatosUsados = Object.entries(FORMATOS_INFO).filter(([id]) => novedades.
 		text-transform: uppercase;
 	}
 	.filtro-pilar {
+		position: relative;
 		display: inline-flex;
 		align-items: center;
 		gap: 0.45rem;
-		padding-block: 0.3rem;
-		border-bottom: 2px solid transparent;
+		padding-block: 0.35rem;
 		font-weight: 600;
 		color: var(--blanco);
 		text-decoration: none;
+		user-select: none;
+		transition:
+			transform var(--t-rapida) var(--ease-out),
+			color var(--t-rapida) ease;
 	}
-	.filtro-pilar:hover,
-	.filtro-pilar[aria-current='true'] {
-		border-bottom-color: var(--magenta-claro);
+	.filtro-pilar::after {
+		content: '';
+		position: absolute;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		height: 2px;
+		background: var(--magenta-claro);
+		transform: scaleX(0);
+		transform-origin: left center;
+		transition: transform var(--t-media) var(--ease-out);
+	}
+	.filtro-pilar[aria-current='true']::after {
+		transform: scaleX(1);
+	}
+	@media (hover: hover) and (pointer: fine) {
+		.filtro-pilar:hover::after {
+			transform: scaleX(1);
+		}
+		.filtro-pilar:hover .filtro-pilar__punto {
+			transform: scale(1.2);
+		}
+	}
+	.filtro-pilar:active {
+		transform: scale(0.96);
 	}
 	.filtro-pilar__punto {
 		width: 0.7rem;
@@ -285,6 +342,15 @@ const formatosUsados = Object.entries(FORMATOS_INFO).filter(([id]) => novedades.
 		border-radius: 50%;
 		background: var(--punto);
 		box-shadow: 0 0 0 2px rgb(255 255 255 / 0.25);
+		transition: transform var(--t-rapida) var(--ease-out);
+	}
+	@media (pointer: coarse) {
+		.filtro {
+			min-height: 2.75rem;
+		}
+		.filtro-pilar {
+			min-height: 2.5rem;
+		}
 	}
 	.filtros__activo {
 		font-size: 0.9rem;
@@ -301,13 +367,16 @@ const formatosUsados = Object.entries(FORMATOS_INFO).filter(([id]) => novedades.
 		color: var(--morado-claro);
 	}
 	@media (max-width: 40rem) {
-		/* En móvil los formatos se deslizan en una sola fila */
+		/* En móvil los formatos se deslizan en una sola fila con pista visual en el borde derecho */
 		.filtros__formatos {
 			flex-wrap: nowrap;
 			overflow-x: auto;
+			overscroll-behavior-x: contain;
 			margin-inline: calc(-1 * var(--gutter));
-			padding-inline: var(--gutter);
+			padding-inline: var(--gutter) calc(var(--gutter) + 1.25rem);
 			scrollbar-width: none;
+			-webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 2rem), transparent);
+			mask-image: linear-gradient(90deg, #000 calc(100% - 2rem), transparent);
 		}
 		.filtros__formatos::-webkit-scrollbar {
 			display: none;
@@ -325,7 +394,7 @@ const formatosUsados = Object.entries(FORMATOS_INFO).filter(([id]) => novedades.
 		padding: 0;
 		display: grid;
 		gap: 1.5rem;
-		grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 17.5rem), 1fr));
 		align-items: start;
 	}
 	.grilla [data-item][hidden] {
