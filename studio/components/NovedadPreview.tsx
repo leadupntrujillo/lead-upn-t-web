@@ -1,5 +1,6 @@
 import { DesktopIcon } from '@sanity/icons/Desktop';
 import { EyeOpenIcon } from '@sanity/icons/EyeOpen';
+import { LaunchIcon } from '@sanity/icons/Launch';
 import { MobileDeviceIcon } from '@sanity/icons/MobileDevice';
 import { SearchIcon } from '@sanity/icons/Search';
 import { ThListIcon } from '@sanity/icons/ThList';
@@ -17,7 +18,9 @@ import {
 
 type Viewport = 'desktop' | 'mobile';
 
-const DESKTOP_WIDTH = 1280;
+// 1120px dispara todos los breakpoints de escritorio de la web (64rem=1024px, 62rem=992px, 52rem=832px)
+// manteniendo la tipografía mucho más legible dentro del panel del Studio que 1280px.
+const DESKTOP_WIDTH = 1120;
 const MOBILE_WIDTH = 390;
 
 interface DisplayedNovedad {
@@ -54,36 +57,42 @@ interface NovedadPreviewProps {
 }
 
 /**
- * Panel de Vista Previa en vivo (Escritorio 1280px escalado + Celular 390px) integrado en Sanity Studio.
- * Usa ResizeObserver para renderizar Escritorio siempre a 1280px reales (disparando todos los
- * breakpoints de 2 columnas, ficha lateral y navbar completa) incluso dentro de paneles estrechos.
+ * Panel de Vista Previa en vivo (Escritorio 1120px + Celular 390px + Abrir en pestaña 100%)
+ * integrado en Sanity Studio.
  */
 export function NovedadPreview({ document }: NovedadPreviewProps) {
 	const client = useClient({ apiVersion: '2025-02-19' });
 	const builder = useMemo(() => createImageUrlBuilder(client), [client]);
 
-	const [viewport, setViewport] = useState<Viewport>('desktop');
+	const [viewport, setViewport] = useState<Viewport>(() =>
+		typeof window !== 'undefined' && window.innerWidth <= 520 ? 'mobile' : 'desktop',
+	);
 	const [mode, setMode] = useState<PreviewMode>('pagina');
 	const [pilar, setPilar] = useState<PreviewPilar | null>(null);
 	const [autor, setAutor] = useState<PreviewAutor | null>(null);
 
-	// Medimos el panel disponible para escalar 1280px (desktop) sin cortar ni caer en layout móvil.
+	// Medimos SOLO el ancho del contenedor (nunca el alto, evitando bucles de ResizeObserver).
 	const stageRef = useRef<HTMLDivElement | null>(null);
-	const [stageSize, setStageSize] = useState({ width: 900, height: 680 });
+	const [stageWidth, setStageWidth] = useState<number>(820);
+	const [frameHeight, setFrameHeight] = useState<number>(640);
 
 	useEffect(() => {
 		const el = stageRef.current;
 		if (!el || typeof ResizeObserver === 'undefined') return;
 		const update = () => {
-			const rect = el.getBoundingClientRect();
-			if (rect.width > 0 && rect.height > 0) {
-				setStageSize({ width: Math.floor(rect.width), height: Math.floor(rect.height) });
-			}
+			const w = Math.floor(el.clientWidth);
+			if (w > 0) setStageWidth(w);
+			const h = Math.max(460, Math.floor(window.innerHeight - 210));
+			setFrameHeight(h);
 		};
 		update();
 		const obs = new ResizeObserver(update);
 		obs.observe(el);
-		return () => obs.disconnect();
+		window.addEventListener('resize', update);
+		return () => {
+			obs.disconnect();
+			window.removeEventListener('resize', update);
+		};
 	}, []);
 
 	const doc = document.displayed ?? {};
@@ -212,23 +221,30 @@ export function NovedadPreview({ document }: NovedadPreviewProps) {
 		return () => clearTimeout(timer);
 	}, [doc, isDraft, mode, pilar, autor, resolveImageUrl]);
 
-	// Escala real para Escritorio (siempre 1280px internos, nunca cae a layout móvil aunque el panel sea estrecho)
-	const desktopAvailW = Math.max(280, stageSize.width - 24);
-	const desktopAvailH = Math.max(420, stageSize.height - 44);
+	// Abrir la vista previa actual a tamaño real 1:1 en una pestaña nueva del navegador
+	const openFullTab = () => {
+		if (!srcDoc) return;
+		const blob = new Blob([srcDoc], { type: 'text/html;charset=utf-8' });
+		const url = URL.createObjectURL(blob);
+		window.open(url, '_blank', 'noopener,noreferrer');
+		setTimeout(() => URL.revokeObjectURL(url), 60_000);
+	};
+
+	const desktopAvailW = Math.max(280, stageWidth - 24);
 	const desktopScale = Math.min(1, desktopAvailW / DESKTOP_WIDTH);
 	const desktopBoxW = Math.round(DESKTOP_WIDTH * desktopScale);
-	const desktopInnerH = Math.ceil(desktopAvailH / desktopScale);
+	const desktopBoxH = frameHeight;
+	const desktopInnerH = Math.ceil(desktopBoxH / desktopScale);
 	const desktopZoomPct = Math.round(desktopScale * 100);
 
-	// En móvil, si el contenedor es más angosto que 414px (ej. panel muy angosto o teléfono), escalamos o usamos 100%
-	const isNarrowHost = stageSize.width <= 460;
+	const isNarrowHost = stageWidth <= 460;
 
 	return (
 		<Flex direction="column" className="lead-preview">
 			{/* Barra de controles */}
-			<Card padding={3} borderBottom tone="default">
+			<Card padding={2} borderBottom tone="default">
 				<Flex align="center" justify="space-between" gap={2} wrap="wrap">
-					<Flex align="center" gap={2} wrap="wrap">
+					<Flex align="center" gap={1} wrap="wrap">
 						<Button
 							fontSize={1}
 							padding={2}
@@ -249,7 +265,7 @@ export function NovedadPreview({ document }: NovedadPreviewProps) {
 						/>
 					</Flex>
 
-					<Flex align="center" gap={2} wrap="wrap">
+					<Flex align="center" gap={1} wrap="wrap">
 						<Button
 							fontSize={1}
 							padding={2}
@@ -276,6 +292,15 @@ export function NovedadPreview({ document }: NovedadPreviewProps) {
 							mode={mode === 'redes' ? 'default' : 'ghost'}
 							tone={mode === 'redes' ? 'primary' : 'default'}
 							onClick={() => setMode('redes')}
+						/>
+						<Button
+							fontSize={1}
+							padding={2}
+							icon={LaunchIcon}
+							text="Abrir 100%"
+							title="Abrir vista previa en una pestaña nueva a tamaño real (1:1)"
+							mode="ghost"
+							onClick={openFullTab}
 						/>
 						<Badge tone={isDraft ? 'caution' : 'positive'} fontSize={0}>
 							{isDraft ? 'Borrador' : 'Publicado'}
@@ -304,7 +329,7 @@ export function NovedadPreview({ document }: NovedadPreviewProps) {
 						{!isNarrowHost && (
 							<div className="lead-preview__caption">
 								<Text size={0} muted>
-									Celular: {MOBILE_WIDTH} px (iPhone / Android estándar)
+									Celular: {MOBILE_WIDTH} px (iPhone / Android)
 								</Text>
 							</div>
 						)}
@@ -326,7 +351,7 @@ export function NovedadPreview({ document }: NovedadPreviewProps) {
 						</div>
 						<div
 							className="lead-preview__desktop-viewport"
-							style={{ width: desktopBoxW, height: desktopAvailH }}
+							style={{ width: desktopBoxW, height: desktopBoxH }}
 						>
 							<iframe
 								title="Vista previa escritorio"
