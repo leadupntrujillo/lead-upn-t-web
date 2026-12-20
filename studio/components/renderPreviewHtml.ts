@@ -673,8 +673,8 @@ function renderTarjetaMode(doc: PreviewDocInput, lecturaMin: number): string {
 
 	return `
 		<div class="preview-stage">
-			<p class="stage-label">Así se verá en la grilla de Inicio y /novedades</p>
-			<div class="card-demo-wrap">
+			<p class="stage-label">1. Tarjeta en listado (/novedades y portada)</p>
+			<div class="card-grid-demo">
 				<article class="tarjeta tarjeta--${esc(f)}${partes ? ' tarjeta--hojita' : ''}">
 					${
 						conPortada
@@ -710,6 +710,8 @@ function renderTarjetaMode(doc: PreviewDocInput, lecturaMin: number): string {
 						</p>
 					</div>
 				</article>
+				<div class="card-ghost" aria-hidden="true"><span>Otra novedad</span></div>
+				<div class="card-ghost" aria-hidden="true"><span>Otra novedad</span></div>
 			</div>
 		</div>`;
 }
@@ -978,9 +980,11 @@ a{color:inherit}
 .autor__bio{margin-top:.3rem;font-size:.88rem}
 
 /* Modo Tarjeta & Modo Redes */
-.preview-stage{padding:clamp(1.25rem,4vw,2.5rem);max-width:56rem;margin-inline:auto}
+.preview-stage{padding:clamp(1.25rem,4vw,2.5rem);max-width:72rem;margin-inline:auto}
 .stage-label{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--tinta-suave);margin-bottom:.85rem}
-.card-demo-wrap{max-width:22rem}
+.card-grid-demo{display:grid;gap:1.5rem;grid-template-columns:1fr;align-items:start}
+.card-ghost{display:none;min-height:18rem;border:2px dashed var(--linea);border-radius:1.25rem;place-items:center;color:var(--tinta-suave);font-size:.85rem;font-weight:600;opacity:.6}
+@media(min-width:52rem){.card-grid-demo{grid-template-columns:repeat(3,minmax(0,1fr))}.card-ghost{display:grid}}
 .tarjeta{position:relative;display:flex;flex-direction:column;background:var(--blanco);border-radius:1.25rem;overflow:hidden;box-shadow:var(--sombra)}
 .tarjeta__media{position:relative}
 .tarjeta__cuerpo{display:flex;flex-direction:column;gap:.55rem;padding:1.15rem}

@@ -167,9 +167,71 @@ html {
 	padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
+.lead-preview__stage--desktop {
+	align-items: flex-start;
+	padding: 12px 12px max(12px, env(safe-area-inset-bottom, 0px));
+}
+
 .lead-preview__stage--mobile {
 	align-items: flex-start;
 	padding: 20px 12px max(20px, env(safe-area-inset-bottom, 0px));
+}
+
+.lead-preview__desktop-wrap {
+	border-radius: 10px;
+	overflow: hidden;
+	box-shadow: 0 18px 44px rgba(11, 14, 51, 0.22);
+	background: #ffffff;
+	border: 1px solid #d5d4e6;
+}
+
+.lead-preview__browser-bar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	padding: 6px 10px;
+	background: #161a4e;
+	color: #ffffff;
+	font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+	font-size: 11px;
+}
+
+.lead-preview__dots {
+	display: flex;
+	gap: 5px;
+	flex-shrink: 0;
+}
+
+.lead-preview__dots i {
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: rgba(255, 255, 255, 0.35);
+	display: block;
+}
+
+.lead-preview__url {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	color: #dcdbf2;
+	font-size: 11px;
+}
+
+.lead-preview__zoom {
+	flex-shrink: 0;
+	padding: 1px 6px;
+	border-radius: 999px;
+	background: rgba(255, 255, 255, 0.14);
+	color: #e86bb0;
+	font-weight: 600;
+	font-size: 10px;
+}
+
+.lead-preview__desktop-viewport {
+	overflow: hidden;
+	background: #f6f5fb;
 }
 
 .lead-preview__phone-wrap {
@@ -187,6 +249,13 @@ html {
 	background: #161a4e;
 	box-shadow: 0 24px 60px rgba(11, 14, 51, 0.35);
 	box-sizing: border-box;
+}
+
+.lead-preview__phone--flush {
+	padding: 0;
+	border-radius: 0;
+	background: transparent;
+	box-shadow: none;
 }
 
 .lead-preview__notch {
@@ -207,13 +276,9 @@ html {
 	display: block;
 }
 
-.lead-preview__iframe-desktop {
-	width: 100%;
-	height: 100%;
-	min-height: 600px;
-	border: none;
-	background: #f6f5fb;
-	display: block;
+.lead-preview__phone--flush .lead-preview__iframe-mobile {
+	border-radius: 0;
+	min-height: calc(100dvh - 180px);
 }
 
 /* En un celular real (iPhone/Android), quitamos el marco decorativo y ocupamos 100% real */
@@ -240,8 +305,7 @@ html {
 	.lead-preview__caption {
 		display: none;
 	}
-	.lead-preview__iframe-mobile,
-	.lead-preview__iframe-desktop {
+	.lead-preview__iframe-mobile {
 		border-radius: 0;
 		height: 100%;
 		min-height: calc(100dvh - 190px);

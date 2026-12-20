@@ -5,7 +5,7 @@ import { SearchIcon } from '@sanity/icons/Search';
 import { ThListIcon } from '@sanity/icons/ThList';
 import { createImageUrlBuilder, type SanityImageSource } from '@sanity/image-url';
 import { Badge, Box, Button, Card, Flex, Text } from '@sanity/ui';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useClient } from 'sanity';
 import {
 	buildPreviewHtml,
@@ -16,6 +16,9 @@ import {
 } from './renderPreviewHtml';
 
 type Viewport = 'desktop' | 'mobile';
+
+const DESKTOP_WIDTH = 1280;
+const MOBILE_WIDTH = 390;
 
 interface DisplayedNovedad {
 	_id?: string;
@@ -51,8 +54,9 @@ interface NovedadPreviewProps {
 }
 
 /**
- * Panel de Vista Previa en vivo (Escritorio y Celular 390px) integrado en Sanity Studio.
- * Permite revisar borradores tecla a tecla sin esperar builds ni exponer tokens públicos.
+ * Panel de Vista Previa en vivo (Escritorio 1280px escalado + Celular 390px) integrado en Sanity Studio.
+ * Usa ResizeObserver para renderizar Escritorio siempre a 1280px reales (disparando todos los
+ * breakpoints de 2 columnas, ficha lateral y navbar completa) incluso dentro de paneles estrechos.
  */
 export function NovedadPreview({ document }: NovedadPreviewProps) {
 	const client = useClient({ apiVersion: '2025-02-19' });
@@ -63,11 +67,29 @@ export function NovedadPreview({ document }: NovedadPreviewProps) {
 	const [pilar, setPilar] = useState<PreviewPilar | null>(null);
 	const [autor, setAutor] = useState<PreviewAutor | null>(null);
 
+	// Medimos el panel disponible para escalar 1280px (desktop) sin cortar ni caer en layout móvil.
+	const stageRef = useRef<HTMLDivElement | null>(null);
+	const [stageSize, setStageSize] = useState({ width: 900, height: 680 });
+
+	useEffect(() => {
+		const el = stageRef.current;
+		if (!el || typeof ResizeObserver === 'undefined') return;
+		const update = () => {
+			const rect = el.getBoundingClientRect();
+			if (rect.width > 0 && rect.height > 0) {
+				setStageSize({ width: Math.floor(rect.width), height: Math.floor(rect.height) });
+			}
+		};
+		update();
+		const obs = new ResizeObserver(update);
+		obs.observe(el);
+		return () => obs.disconnect();
+	}, []);
+
 	const doc = document.displayed ?? {};
 	const pilarRef = doc.pilar?._ref;
 	const autorRef = doc.autor?._ref;
 
-	// Resuelve referencias de Pilar y Autor en vivo para mostrar chip de color y firma real.
 	useEffect(() => {
 		let cancelled = false;
 		if (!pilarRef) {
@@ -136,7 +158,6 @@ export function NovedadPreview({ document }: NovedadPreviewProps) {
 		[builder],
 	);
 
-	// Debounce suave para evitar parpadeo del iframe mientras el redactor escribe rápido.
 	const [srcDoc, setSrcDoc] = useState('');
 	const isDraft = Boolean(document.draft) || String(doc._id ?? '').startsWith('drafts.');
 
@@ -190,6 +211,17 @@ export function NovedadPreview({ document }: NovedadPreviewProps) {
 
 		return () => clearTimeout(timer);
 	}, [doc, isDraft, mode, pilar, autor, resolveImageUrl]);
+
+	// Escala real para Escritorio (siempre 1280px internos, nunca cae a layout móvil aunque el panel sea estrecho)
+	const desktopAvailW = Math.max(280, stageSize.width - 24);
+	const desktopAvailH = Math.max(420, stageSize.height - 44);
+	const desktopScale = Math.min(1, desktopAvailW / DESKTOP_WIDTH);
+	const desktopBoxW = Math.round(DESKTOP_WIDTH * desktopScale);
+	const desktopInnerH = Math.ceil(desktopAvailH / desktopScale);
+	const desktopZoomPct = Math.round(desktopScale * 100);
+
+	// En móvil, si el contenedor es más angosto que 414px (ej. panel muy angosto o teléfono), escalamos o usamos 100%
+	const isNarrowHost = stageSize.width <= 460;
 
 	return (
 		<Flex direction="column" className="lead-preview">
@@ -253,31 +285,65 @@ export function NovedadPreview({ document }: NovedadPreviewProps) {
 			</Card>
 
 			{/* Área de previsualización */}
-			<Box className={`lead-preview__stage${viewport === 'mobile' ? ' lead-preview__stage--mobile' : ''}`}>
+			<Box
+				ref={stageRef}
+				className={`lead-preview__stage${viewport === 'mobile' ? ' lead-preview__stage--mobile' : ' lead-preview__stage--desktop'}`}
+			>
 				{viewport === 'mobile' ? (
 					<div className="lead-preview__phone-wrap">
-						<div className="lead-preview__phone">
-							<div className="lead-preview__notch" aria-hidden="true" />
+						<div className={isNarrowHost ? 'lead-preview__phone lead-preview__phone--flush' : 'lead-preview__phone'}>
+							{!isNarrowHost && <div className="lead-preview__notch" aria-hidden="true" />}
 							<iframe
 								title="Vista previa móvil"
 								srcDoc={srcDoc}
 								sandbox="allow-popups allow-popups-to-escape-sandbox"
 								className="lead-preview__iframe-mobile"
+								style={isNarrowHost ? undefined : { width: MOBILE_WIDTH }}
 							/>
 						</div>
-						<div className="lead-preview__caption">
-							<Text size={0} muted>
-								Ancho simulado de celular: 390 px (iPhone / Android estándar)
-							</Text>
-						</div>
+						{!isNarrowHost && (
+							<div className="lead-preview__caption">
+								<Text size={0} muted>
+									Celular: {MOBILE_WIDTH} px (iPhone / Android estándar)
+								</Text>
+							</div>
+						)}
 					</div>
 				) : (
-					<iframe
-						title="Vista previa escritorio"
-						srcDoc={srcDoc}
-						sandbox="allow-popups allow-popups-to-escape-sandbox"
-						className="lead-preview__iframe-desktop"
-					/>
+					<div className="lead-preview__desktop-wrap" style={{ width: desktopBoxW }}>
+						<div className="lead-preview__browser-bar">
+							<span className="lead-preview__dots" aria-hidden="true">
+								<i />
+								<i />
+								<i />
+							</span>
+							<span className="lead-preview__url">
+								leadupntrujillo.com/novedades/{doc.slug?.current || 'vista-previa'}
+							</span>
+							<span className="lead-preview__zoom">
+								{DESKTOP_WIDTH}px{desktopZoomPct < 100 ? ` · ${desktopZoomPct}%` : ''}
+							</span>
+						</div>
+						<div
+							className="lead-preview__desktop-viewport"
+							style={{ width: desktopBoxW, height: desktopAvailH }}
+						>
+							<iframe
+								title="Vista previa escritorio"
+								srcDoc={srcDoc}
+								sandbox="allow-popups allow-popups-to-escape-sandbox"
+								style={{
+									width: DESKTOP_WIDTH,
+									height: desktopInnerH,
+									border: 'none',
+									background: '#f6f5fb',
+									display: 'block',
+									transform: `scale(${desktopScale})`,
+									transformOrigin: 'top left',
+								}}
+							/>
+						</div>
+					</div>
 				)}
 			</Box>
 		</Flex>
