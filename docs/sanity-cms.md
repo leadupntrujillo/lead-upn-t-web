@@ -47,6 +47,8 @@ SANITY_DATASET=production
   - Validar tipos: `pnpm --dir studio typecheck`
   - Compilar: `pnpm studio:build`
   - Publicar en `leadupn.sanity.studio`: `pnpm studio:deploy`
+  - Re-ejecutar migración desde Notion (opcional, idempotente):
+    `cd studio && .\node_modules\.bin\sanity.cmd exec scripts\migrar-notion-a-sanity.mjs --with-user-token` (agrega `-- --limpiar` para vaciar antes o `-- --dry-run` para simular).
 
 ## Checklist de configuración en `sanity.io/manage` (Proyecto `g45rwqx9`)
 
