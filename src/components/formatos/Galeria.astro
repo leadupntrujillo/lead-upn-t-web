@@ -161,34 +161,70 @@ const esVistaPrevia = d.estado !== 'publicado';
 		background: none;
 		cursor: zoom-in;
 		overflow: hidden;
-		border-radius: 0.4rem;
+		border-radius: 0.5rem;
+		transition: transform var(--t-rapida) var(--ease-out);
+	}
+	.foto:active {
+		transform: scale(0.985);
 	}
 	.foto img {
 		width: 100%;
 		height: auto;
-		transition: transform 0.3s;
+		transition: transform var(--t-media) var(--ease-out);
 	}
-	.foto:hover img {
-		transform: scale(1.03);
+	@media (hover: hover) and (pointer: fine) {
+		.foto:hover img {
+			transform: scale(1.03);
+		}
 	}
 	.muestra {
 		display: grid;
 		gap: 1rem;
 	}
 
-	/* Visor */
+	/* Visor: apertura y cierre fluidos con @starting-style (solo GPU) */
 	.visor {
 		width: min(100vw, 70rem);
 		max-width: 100vw;
 		max-height: 100dvh;
 		margin: auto;
-		padding: 1rem;
+		padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom))
+			max(1rem, env(safe-area-inset-left));
 		border: 0;
 		background: transparent;
 		color: var(--blanco);
+		opacity: 0;
+		transform: scale(0.96);
+		transition:
+			opacity var(--t-panel) var(--ease-drawer),
+			transform var(--t-panel) var(--ease-drawer),
+			overlay var(--t-panel) allow-discrete,
+			display var(--t-panel) allow-discrete;
+	}
+	.visor[open] {
+		opacity: 1;
+		transform: scale(1);
+	}
+	@starting-style {
+		.visor[open] {
+			opacity: 0;
+			transform: scale(0.96);
+		}
 	}
 	.visor::backdrop {
+		background: rgb(11 14 51 / 0);
+		transition:
+			background-color var(--t-panel) var(--ease-drawer),
+			overlay var(--t-panel) allow-discrete,
+			display var(--t-panel) allow-discrete;
+	}
+	.visor[open]::backdrop {
 		background: rgb(11 14 51 / 0.92);
+	}
+	@starting-style {
+		.visor[open]::backdrop {
+			background: rgb(11 14 51 / 0);
+		}
 	}
 	.visor__barra,
 	.visor__nav {
@@ -200,21 +236,32 @@ const esVistaPrevia = d.estado !== 'publicado';
 	}
 	.visor__img {
 		width: 100%;
-		max-height: 78dvh;
+		max-height: 76dvh;
 		object-fit: contain;
 		margin-block: 0.75rem;
 	}
 	.visor button {
-		padding: 0.5rem 1.1rem;
+		min-height: 2.75rem;
+		padding: 0.5rem 1.25rem;
 		border: 0;
 		border-radius: 999px;
 		background: rgb(255 255 255 / 0.14);
 		color: inherit;
 		font: inherit;
 		font-weight: 600;
+		user-select: none;
 		cursor: pointer;
+		transition:
+			transform var(--t-rapida) var(--ease-out),
+			background-color var(--t-rapida) ease;
 	}
-	.visor button:hover {
-		background: rgb(255 255 255 / 0.25);
+	@media (hover: hover) and (pointer: fine) {
+		.visor button:hover {
+			background: rgb(255 255 255 / 0.25);
+		}
+	}
+	.visor button:active {
+		transform: scale(0.95);
+		background: rgb(255 255 255 / 0.3);
 	}
 </style>

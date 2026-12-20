@@ -1,11 +1,12 @@
 import { DesktopIcon } from '@sanity/icons/Desktop';
 import { EyeOpenIcon } from '@sanity/icons/EyeOpen';
+import { LaunchIcon } from '@sanity/icons/Launch';
 import { MobileDeviceIcon } from '@sanity/icons/MobileDevice';
 import { SearchIcon } from '@sanity/icons/Search';
 import { ThListIcon } from '@sanity/icons/ThList';
 import { createImageUrlBuilder, type SanityImageSource } from '@sanity/image-url';
-import { Badge, Box, Button, Card, Flex, Stack, Text } from '@sanity/ui';
-import { useEffect, useMemo, useState } from 'react';
+import { Badge, Box, Button, Card, Flex, Text } from '@sanity/ui';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useClient } from 'sanity';
 import {
 	buildPreviewHtml,
@@ -16,6 +17,11 @@ import {
 } from './renderPreviewHtml';
 
 type Viewport = 'desktop' | 'mobile';
+
+// 1120px dispara todos los breakpoints de escritorio de la web (64rem=1024px, 62rem=992px, 52rem=832px)
+// manteniendo la tipografía mucho más legible dentro del panel del Studio que 1280px.
+const DESKTOP_WIDTH = 1120;
+const MOBILE_WIDTH = 390;
 
 interface DisplayedNovedad {
 	_id?: string;
@@ -51,23 +57,48 @@ interface NovedadPreviewProps {
 }
 
 /**
- * Panel de Vista Previa en vivo (Escritorio y Celular 390px) integrado en Sanity Studio.
- * Permite revisar borradores tecla a tecla sin esperar builds ni exponer tokens públicos.
+ * Panel de Vista Previa en vivo (Escritorio 1120px + Celular 390px + Abrir en pestaña 100%)
+ * integrado en Sanity Studio.
  */
 export function NovedadPreview({ document }: NovedadPreviewProps) {
 	const client = useClient({ apiVersion: '2025-02-19' });
 	const builder = useMemo(() => createImageUrlBuilder(client), [client]);
 
-	const [viewport, setViewport] = useState<Viewport>('desktop');
+	const [viewport, setViewport] = useState<Viewport>(() =>
+		typeof window !== 'undefined' && window.innerWidth <= 520 ? 'mobile' : 'desktop',
+	);
 	const [mode, setMode] = useState<PreviewMode>('pagina');
 	const [pilar, setPilar] = useState<PreviewPilar | null>(null);
 	const [autor, setAutor] = useState<PreviewAutor | null>(null);
+
+	// Medimos SOLO el ancho del contenedor (nunca el alto, evitando bucles de ResizeObserver).
+	const stageRef = useRef<HTMLDivElement | null>(null);
+	const [stageWidth, setStageWidth] = useState<number>(820);
+	const [frameHeight, setFrameHeight] = useState<number>(640);
+
+	useEffect(() => {
+		const el = stageRef.current;
+		if (!el || typeof ResizeObserver === 'undefined') return;
+		const update = () => {
+			const w = Math.floor(el.clientWidth);
+			if (w > 0) setStageWidth(w);
+			const h = Math.max(460, Math.floor(window.innerHeight - 210));
+			setFrameHeight(h);
+		};
+		update();
+		const obs = new ResizeObserver(update);
+		obs.observe(el);
+		window.addEventListener('resize', update);
+		return () => {
+			obs.disconnect();
+			window.removeEventListener('resize', update);
+		};
+	}, []);
 
 	const doc = document.displayed ?? {};
 	const pilarRef = doc.pilar?._ref;
 	const autorRef = doc.autor?._ref;
 
-	// Resuelve referencias de Pilar y Autor en vivo para mostrar chip de color y firma real.
 	useEffect(() => {
 		let cancelled = false;
 		if (!pilarRef) {
@@ -136,7 +167,6 @@ export function NovedadPreview({ document }: NovedadPreviewProps) {
 		[builder],
 	);
 
-	// Debounce suave para evitar parpadeo del iframe mientras el redactor escribe rápido.
 	const [srcDoc, setSrcDoc] = useState('');
 	const isDraft = Boolean(document.draft) || String(doc._id ?? '').startsWith('drafts.');
 
@@ -191,12 +221,30 @@ export function NovedadPreview({ document }: NovedadPreviewProps) {
 		return () => clearTimeout(timer);
 	}, [doc, isDraft, mode, pilar, autor, resolveImageUrl]);
 
+	// Abrir la vista previa actual a tamaño real 1:1 en una pestaña nueva del navegador
+	const openFullTab = () => {
+		if (!srcDoc) return;
+		const blob = new Blob([srcDoc], { type: 'text/html;charset=utf-8' });
+		const url = URL.createObjectURL(blob);
+		window.open(url, '_blank', 'noopener,noreferrer');
+		setTimeout(() => URL.revokeObjectURL(url), 60_000);
+	};
+
+	const desktopAvailW = Math.max(280, stageWidth - 24);
+	const desktopScale = Math.min(1, desktopAvailW / DESKTOP_WIDTH);
+	const desktopBoxW = Math.round(DESKTOP_WIDTH * desktopScale);
+	const desktopBoxH = frameHeight;
+	const desktopInnerH = Math.ceil(desktopBoxH / desktopScale);
+	const desktopZoomPct = Math.round(desktopScale * 100);
+
+	const isNarrowHost = stageWidth <= 460;
+
 	return (
-		<Flex direction="column" style={{ height: '100%', width: '100%', background: '#e9e8f2' }}>
+		<Flex direction="column" className="lead-preview">
 			{/* Barra de controles */}
-			<Card padding={3} borderBottom tone="default">
-				<Flex align="center" justify="space-between" gap={3} wrap="wrap">
-					<Flex align="center" gap={2} wrap="wrap">
+			<Card padding={2} borderBottom tone="default">
+				<Flex align="center" justify="space-between" gap={2} wrap="wrap">
+					<Flex align="center" gap={1} wrap="wrap">
 						<Button
 							fontSize={1}
 							padding={2}
@@ -210,14 +258,14 @@ export function NovedadPreview({ document }: NovedadPreviewProps) {
 							fontSize={1}
 							padding={2}
 							icon={MobileDeviceIcon}
-							text="Celular (390px)"
+							text="Celular"
 							mode={viewport === 'mobile' ? 'default' : 'ghost'}
 							tone={viewport === 'mobile' ? 'primary' : 'default'}
 							onClick={() => setViewport('mobile')}
 						/>
 					</Flex>
 
-					<Flex align="center" gap={2} wrap="wrap">
+					<Flex align="center" gap={1} wrap="wrap">
 						<Button
 							fontSize={1}
 							padding={2}
@@ -240,13 +288,22 @@ export function NovedadPreview({ document }: NovedadPreviewProps) {
 							fontSize={1}
 							padding={2}
 							icon={SearchIcon}
-							text="Google / Redes"
+							text="Redes"
 							mode={mode === 'redes' ? 'default' : 'ghost'}
 							tone={mode === 'redes' ? 'primary' : 'default'}
 							onClick={() => setMode('redes')}
 						/>
+						<Button
+							fontSize={1}
+							padding={2}
+							icon={LaunchIcon}
+							text="Abrir 100%"
+							title="Abrir vista previa en una pestaña nueva a tamaño real (1:1)"
+							mode="ghost"
+							onClick={openFullTab}
+						/>
 						<Badge tone={isDraft ? 'caution' : 'positive'} fontSize={0}>
-							{isDraft ? 'Borrador en vivo' : 'Publicado'}
+							{isDraft ? 'Borrador' : 'Publicado'}
 						</Badge>
 					</Flex>
 				</Flex>
@@ -254,66 +311,71 @@ export function NovedadPreview({ document }: NovedadPreviewProps) {
 
 			{/* Área de previsualización */}
 			<Box
-				flex={1}
-				style={{
-					overflow: 'auto',
-					display: 'flex',
-					justifyContent: 'center',
-					alignItems: viewport === 'mobile' ? 'flex-start' : 'stretch',
-					padding: viewport === 'mobile' ? '20px 12px' : 0,
-				}}
+				ref={stageRef}
+				className={`lead-preview__stage${viewport === 'mobile' ? ' lead-preview__stage--mobile' : ' lead-preview__stage--desktop'}`}
 			>
 				{viewport === 'mobile' ? (
-					<Stack gap={2} style={{ alignItems: 'center' }}>
-						<div
-							style={{
-								width: 390 + 24,
-								padding: 12,
-								borderRadius: 36,
-								background: '#161a4e',
-								boxShadow: '0 24px 60px rgba(11, 14, 51, 0.35)',
-							}}
-						>
-							<div
-								style={{
-									width: 96,
-									height: 5,
-									borderRadius: 99,
-									background: 'rgba(255,255,255,0.25)',
-									margin: '0 auto 10px',
-								}}
-							/>
+					<div className="lead-preview__phone-wrap">
+						<div className={isNarrowHost ? 'lead-preview__phone lead-preview__phone--flush' : 'lead-preview__phone'}>
+							{!isNarrowHost && <div className="lead-preview__notch" aria-hidden="true" />}
 							<iframe
 								title="Vista previa móvil"
 								srcDoc={srcDoc}
 								sandbox="allow-popups allow-popups-to-escape-sandbox"
+								className="lead-preview__iframe-mobile"
+								style={isNarrowHost ? undefined : { width: MOBILE_WIDTH }}
+							/>
+						</div>
+						{!isNarrowHost && (
+							<div className="lead-preview__caption">
+								<Text size={0} muted>
+									Celular: {MOBILE_WIDTH} px (iPhone / Android)
+								</Text>
+							</div>
+						)}
+					</div>
+				) : (
+					<div className="lead-preview__desktop-wrap" style={{ width: desktopBoxW }}>
+						<div className="lead-preview__browser-bar">
+							<span className="lead-preview__dots" aria-hidden="true">
+								<i />
+								<i />
+								<i />
+							</span>
+							<span className="lead-preview__url">
+								leadupntrujillo.com/novedades/{doc.slug?.current || 'vista-previa'}
+							</span>
+							<span className="lead-preview__zoom">
+								{DESKTOP_WIDTH}px{desktopZoomPct < 100 ? ` · ${desktopZoomPct}%` : ''}
+							</span>
+						</div>
+						<div
+							className="lead-preview__desktop-viewport"
+							style={{ position: 'relative', width: desktopBoxW, height: desktopBoxH }}
+						>
+							<iframe
+								title="Vista previa escritorio"
+								srcDoc={srcDoc}
+								sandbox="allow-popups allow-popups-to-escape-sandbox"
 								style={{
-									width: 390,
-									height: 760,
+									position: 'absolute',
+									top: 0,
+									left: 0,
+									width: DESKTOP_WIDTH,
+									minWidth: DESKTOP_WIDTH,
+									maxWidth: 'none',
+									height: desktopInnerH,
+									minHeight: desktopInnerH,
+									maxHeight: 'none',
 									border: 'none',
-									borderRadius: 24,
 									background: '#f6f5fb',
 									display: 'block',
+									transform: `scale(${desktopScale})`,
+									transformOrigin: 'top left',
 								}}
 							/>
 						</div>
-						<Text size={0} muted>
-							Ancho real de celular: 390 px (iPhone / Android estándar)
-						</Text>
-					</Stack>
-				) : (
-					<iframe
-						title="Vista previa escritorio"
-						srcDoc={srcDoc}
-						sandbox="allow-popups allow-popups-to-escape-sandbox"
-						style={{
-							width: '100%',
-							height: '100%',
-							minHeight: 680,
-							border: 'none',
-							background: '#f6f5fb',
-						}}
-					/>
+					</div>
 				)}
 			</Box>
 		</Flex>

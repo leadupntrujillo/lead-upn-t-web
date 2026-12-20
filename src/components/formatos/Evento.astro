@@ -233,11 +233,30 @@ const mapa = d.lugar
 		color: rgb(255 255 255 / 0.8);
 	}
 	.ficha__mapa {
-		display: inline-block;
+		display: inline-flex;
+		align-items: center;
 		margin-top: 0.4rem;
 		font-size: 0.9rem;
 		font-weight: 600;
 		color: var(--magenta-claro);
+		transition: color var(--t-rapida) ease;
+	}
+	.ficha__cal a {
+		transition: color var(--t-rapida) ease;
+	}
+	@media (hover: hover) and (pointer: fine) {
+		.ficha__mapa:hover,
+		.ficha__cal a:hover {
+			color: var(--blanco);
+		}
+	}
+	@media (pointer: coarse) {
+		.ficha__mapa,
+		.ficha__cal a {
+			display: inline-flex;
+			align-items: center;
+			min-height: 2.5rem;
+		}
 	}
 	.ficha__boton {
 		width: 100%;

@@ -156,6 +156,7 @@ const quienEs = (t: (typeof testimonios)[number]) => [t.data.carrera, t.data.rol
 		overscroll-behavior-x: contain;
 		scroll-snap-type: x mandatory;
 		scrollbar-width: none;
+		touch-action: pan-x pan-y;
 		-webkit-overflow-scrolling: touch;
 	}
 	.carrusel__pista::-webkit-scrollbar {
@@ -295,13 +296,24 @@ const quienEs = (t: (typeof testimonios)[number]) => [t.data.carrera, t.data.rol
 		box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.2);
 		color: var(--blanco);
 		cursor: pointer;
+		user-select: none;
 		touch-action: manipulation;
 		-webkit-tap-highlight-color: transparent;
-		transition: background 0.15s;
+		transition:
+			transform var(--t-rapida) var(--ease-out),
+			background var(--t-rapida) ease,
+			box-shadow var(--t-rapida) ease,
+			opacity var(--t-rapida) ease;
 	}
-	.carrusel__boton:hover:not(:disabled) {
+	@media (hover: hover) and (pointer: fine) {
+		.carrusel__boton:hover:not(:disabled) {
+			background: var(--degradado-boton);
+			box-shadow: none;
+		}
+	}
+	.carrusel__boton:active:not(:disabled) {
+		transform: scale(0.92);
 		background: var(--degradado-boton);
-		box-shadow: none;
 	}
 	.carrusel__boton:disabled {
 		opacity: 0.35;

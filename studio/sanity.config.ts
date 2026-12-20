@@ -1,3 +1,4 @@
+import './styles/mobile-ios.css';
 import { esESLocale } from '@sanity/locale-es-es';
 import { visionTool } from '@sanity/vision';
 import { defineConfig, isDev } from 'sanity';

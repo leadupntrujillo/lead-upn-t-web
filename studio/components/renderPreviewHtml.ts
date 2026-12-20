@@ -673,8 +673,8 @@ function renderTarjetaMode(doc: PreviewDocInput, lecturaMin: number): string {
 
 	return `
 		<div class="preview-stage">
-			<p class="stage-label">Así se verá en la grilla de Inicio y /novedades</p>
-			<div class="card-demo-wrap">
+			<p class="stage-label">1. Tarjeta en listado (/novedades y portada)</p>
+			<div class="card-grid-demo">
 				<article class="tarjeta tarjeta--${esc(f)}${partes ? ' tarjeta--hojita' : ''}">
 					${
 						conPortada
@@ -710,6 +710,8 @@ function renderTarjetaMode(doc: PreviewDocInput, lecturaMin: number): string {
 						</p>
 					</div>
 				</article>
+				<div class="card-ghost" aria-hidden="true"><span>Otra novedad</span></div>
+				<div class="card-ghost" aria-hidden="true"><span>Otra novedad</span></div>
 			</div>
 		</div>`;
 }
@@ -746,6 +748,8 @@ function renderRedesMode(doc: PreviewDocInput): string {
 		</div>`;
 }
 
+const LEAD_MARK_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 20 720 430" width="44" height="26" aria-hidden="true" style="display:block;flex:none"><defs><linearGradient id="lm" x1="0" y1="35" x2="0" y2="405" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#f0606a"/><stop offset="0.55" stop-color="#d6297a"/><stop offset="1" stop-color="#8c3fd1"/></linearGradient></defs><g transform="translate(0,720) scale(0.1,-0.1)" fill="url(#lm)"><path d="M3610 6821 c-43 -10 -110 -60 -182 -134 -63 -65 -138 -163 -138 -182 0 -4 -13 -27 -30 -51 -88 -131 -170 -427 -170 -613 0 -66 22 -237 44 -338 18 -83 87 -268 116 -313 6 -8 16 -26 23 -40 72 -145 363 -451 554 -583 45 -31 85 -57 88 -57 4 0 19 -8 33 -18 49 -34 199 -92 319 -123 104 -27 139 -32 294 -36 186 -5 244 1 394 41 209 56 411 170 582 328 171 159 864 852 878 878 59 112 4 197 -251 386 -205 152 -438 244 -712 280 -332 45 -721 -59 -1017 -271 -83 -59 -182 -150 -400 -367 -160 -158 -298 -288 -306 -288 -35 0 -82 71 -132 200 -42 107 -50 164 -45 321 4 128 8 154 35 229 38 107 110 237 170 308 95 112 113 158 99 256 -6 36 -18 58 -58 101 -27 30 -56 55 -64 55 -7 0 -17 6 -21 14 -10 16 -68 26 -103 17z m1888 -1041 c109 -23 231 -65 275 -94 21 -14 33 -31 35 -50 3 -26 -27 -59 -305 -336 -312 -312 -367 -357 -511 -430 -124 -63 -208 -80 -392 -80 -87 0 -181 4 -209 10 -67 12 -179 61 -258 112 -66 42 -79 60 -63 86 21 39 560 562 620 603 113 78 171 110 239 134 178 64 398 81 569 45z"/><path d="M2979 4553 c-143 -142 -268 -262 -279 -267 -15 -7 -29 -1 -62 26 -112 91 -294 192 -444 246 -137 50 -262 67 -489 67 -210 0 -277 -8 -420 -51 -260 -77 -448 -201 -736 -485 -233 -229 -259 -279 -202 -377 40 -67 270 -296 390 -385 111 -84 256 -164 312 -172 20 -3 59 -16 86 -30 78 -38 158 -54 315 -66 288 -22 437 6 690 127 112 54 186 103 295 195 107 90 840 825 876 879 56 84 74 145 73 255 0 91 -3 106 -33 170 -33 73 -75 125 -99 125 -7 0 -130 -116 -273 -257z m-984 -402 c114 -33 345 -160 359 -198 5 -12 -19 -43 -86 -110 -220 -223 -348 -296 -578 -336 -128 -21 -240 -12 -410 35 -114 32 -331 174 -359 235 -12 26 -10 29 70 105 136 129 286 217 445 262 127 35 122 34 309 32 143 -2 183 -6 250 -25z"/><path d="M6568 4342 c-26 -15 -67 -45 -90 -68 -486 -460 -924 -703 -1479 -820 -114 -24 -148 -27 -409 -30 -267 -4 -294 -2 -422 21 -147 26 -231 46 -312 74 -28 10 -76 26 -106 36 -60 19 -190 72 -285 114 -33 15 -100 54 -150 86 -124 80 -149 90 -171 68 -9 -10 -29 -42 -43 -73 -23 -48 -26 -68 -26 -155 0 -89 3 -106 26 -150 31 -58 123 -149 190 -188 49 -29 219 -101 279 -119 19 -5 40 -13 45 -17 28 -20 334 -99 480 -125 262 -47 651 -47 915 -1 212 37 331 71 635 182 22 8 99 43 170 78 318 155 667 400 923 649 134 131 168 188 157 263 -7 52 -40 116 -77 150 -63 59 -173 70 -250 25z"/></g></svg>`;
+
 export function buildPreviewHtml(doc: PreviewDocInput, mode: PreviewMode): string {
 	const bodyHtml = renderPortableTextPreview(doc.cuerpo, doc.resolveImageUrl);
 	const words = (bodyHtml.replace(/<[^>]+>/g, ' ').match(/\S+/g) ?? []).length;
@@ -759,7 +763,12 @@ export function buildPreviewHtml(doc: PreviewDocInput, mode: PreviewMode): strin
 
 	const navbar =
 		mode === 'pagina'
-			? `<nav class="mini-nav"><div class="contenedor mini-nav__in"><span class="mini-nav__logo"><strong>LEAD</strong> UPN TRUJILLO</span><span class="mini-nav__links">Inicio · Novedades · Equipo · Nosotros</span></div></nav>`
+			? `<header class="sitio"><div class="contenedor sitio__fila"><span class="logo">${LEAD_MARK_SVG}<span class="logo__texto"><span class="logo__linea"><span class="logo__lead">LEAD</span><span class="logo__barra"></span><span class="logo__upn">UPN</span></span><span class="logo__sede">Trujillo</span></span></span><nav class="sitio__nav"><ul><li><span>Nosotros</span></li><li><span>Equipo</span></li><li class="activo"><span>Novedades</span></li><li><span>Pilares</span></li><li><span>Contacto</span></li></ul><span class="btn btn--primario btn--chico">Únete</span></nav><span class="sitio__burger" aria-hidden="true"><span></span></span></div></header>`
+			: '';
+
+	const footer =
+		mode === 'pagina'
+			? `<footer class="pie"><div class="contenedor pie__in"><div class="pie__brand">${LEAD_MARK_SVG}<p class="titulo pie__lema">Learn, Explore, Aspire, Discover.</p></div><p class="pie__copy">© ${new Date().getFullYear()} LEAD UPN Trujillo · leadupntrujillo.com</p></div></footer>`
 			: '';
 
 	const content =
@@ -773,7 +782,7 @@ export function buildPreviewHtml(doc: PreviewDocInput, mode: PreviewMode): strin
 <html lang="es-PE">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
@@ -791,8 +800,12 @@ export function buildPreviewHtml(doc: PreviewDocInput, mode: PreviewMode): strin
 	--sombra:0 1px 2px rgb(22 26 78/.08),0 12px 28px -14px rgb(22 26 78/.3);
 }
 *,*::before,*::after{box-sizing:border-box}
-body{margin:0;font-family:var(--f-texto);font-size:1rem;line-height:1.65;color:var(--tinta);background:var(--papel);min-height:100vh}
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;overscroll-behavior:contain}
+body{margin:0;font-family:var(--f-texto);font-size:1rem;line-height:1.65;color:var(--tinta);background:var(--papel);min-height:100dvh;display:flex;flex-direction:column}
+main{flex:1}
+a,button{touch-action:manipulation}
 img{display:block;max-width:100%}
+figure{margin:0}
 h1,h2,h3,h4,p{margin:0;text-wrap:balance}
 p{text-wrap:pretty}
 a{color:inherit}
@@ -800,12 +813,31 @@ a{color:inherit}
 .lectura{width:min(100% - 2*var(--gutter),var(--lectura));margin-inline:auto}
 .titulo{font-family:var(--f-display);font-weight:400;text-transform:uppercase;line-height:1.08;letter-spacing:.005em}
 .vista-previa{background:#fdf3cc;color:#5c4300;text-align:center;font-size:.82rem;font-weight:600;padding:.45rem var(--gutter)}
-.mini-nav{background:var(--blanco);border-bottom:1px solid var(--linea);padding:.75rem 0}
-.mini-nav__in{display:flex;align-items:center;justify-content:space-between;gap:1rem}
-.mini-nav__logo{font-family:var(--f-display);letter-spacing:.04em;color:var(--marino);font-size:1.1rem}
-.mini-nav__logo strong{color:var(--magenta)}
-.mini-nav__links{font-size:.8rem;color:var(--tinta-suave);font-weight:600}
-@media(max-width:34rem){.mini-nav__links{display:none}}
+
+/* Header real (Header.astro + Logo.astro) */
+.sitio{position:sticky;top:0;z-index:50;background:rgb(22 26 78/.96);color:var(--blanco);border-bottom:1px solid rgb(255 255 255/.1)}
+.sitio__fila{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:4.25rem}
+@media(min-width:52.01rem){.sitio__fila{min-height:5.25rem}}
+.logo{display:inline-flex;align-items:center;gap:.65rem;color:var(--blanco)}
+.logo__texto{display:grid;gap:.1rem;line-height:1}
+.logo__linea{display:inline-flex;align-items:center;gap:.38rem}
+.logo__lead{font-weight:600;font-size:1rem;letter-spacing:.28em}
+.logo__barra{width:2px;height:1.05em;background:var(--magenta)}
+.logo__upn{font-family:var(--f-display);font-size:1.15rem;letter-spacing:.04em}
+.logo__sede{font-size:.56rem;font-weight:400;letter-spacing:.52em;text-transform:uppercase;opacity:.85}
+.sitio__nav,.sitio__nav ul{display:flex;align-items:center;gap:1.65rem}
+.sitio__nav ul{list-style:none;margin:0;padding:0;font-size:.94rem}
+.sitio__nav li.activo span{padding-bottom:.35rem;border-bottom:2px solid var(--magenta-claro)}
+.sitio__burger{display:none;width:2.5rem;height:2.5rem;border-radius:.6rem;background:rgb(255 255 255/.1);place-items:center}
+.sitio__burger span{display:block;width:1.15rem;height:2px;background:#fff;box-shadow:0 -5px 0 #fff,0 5px 0 #fff;border-radius:2px}
+@media(max-width:52rem){.sitio__nav{display:none}.sitio__burger{display:grid}}
+
+/* Footer real simplificado */
+.pie{background:var(--marino);color:var(--blanco);padding-block:2.5rem calc(2rem + env(safe-area-inset-bottom,0px));margin-top:auto}
+.pie__in{display:flex;align-items:center;justify-content:space-between;gap:1.25rem;flex-wrap:wrap}
+.pie__brand{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.pie__lema{font-size:1.45rem;letter-spacing:.02em}
+.pie__copy{font-size:.82rem;color:var(--morado-claro)}
 
 .pill{display:inline-flex;align-items:center;gap:.4rem;padding:.25rem .8rem;border-radius:999px;font-size:.8125rem;font-weight:600;line-height:1.5;background:var(--lavanda);color:var(--marino);white-space:nowrap}
 .pill--oscuro{background:rgb(255 255 255/.14);color:var(--blanco)}
@@ -863,13 +895,13 @@ a{color:inherit}
 .prose .resaltado{padding:.05em .3em;border-radius:.25rem;background:#fbe0ee;color:var(--marino)}
 
 /* Periódico */
-.per-cab{display:grid;gap:1rem;padding-top:clamp(1.75rem,5vw,3rem);padding-bottom:1.5rem;justify-items:start}
-.per-cab h1{max-width:60rem;font-size:clamp(2.2rem,7vw,4.5rem)}
-.entradilla{max-width:44rem;font-size:clamp(1.05rem,2vw,1.3rem);color:var(--tinta-suave)}
-.portada{margin-block:0 2rem}
-.per-cuerpo{display:grid;gap:1.5rem 2.5rem}
-@media(min-width:60rem){.per-cuerpo{grid-template-columns:12rem minmax(0,1fr)}}
-.datos{display:grid;gap:.8rem;margin:0;padding-top:.85rem;border-top:3px solid var(--marino);font-size:.88rem;align-self:start}
+.per-cab{display:grid;gap:1rem;padding-top:clamp(2rem,5vw,3.5rem);padding-bottom:1.75rem;justify-items:start}
+.per-cab h1{max-width:60rem;font-size:clamp(2.5rem,7vw,5rem);line-height:1.05}
+.entradilla{max-width:44rem;font-size:clamp(1.1rem,2vw,1.35rem);line-height:1.55;color:var(--tinta-suave)}
+.portada{margin-block:0 2.5rem}
+.per-cuerpo{display:grid;gap:1.5rem 3rem}
+@media(min-width:64rem){.per-cuerpo{grid-template-columns:13rem minmax(0,1fr)}.datos{position:sticky;top:6.5rem}}
+.datos{display:grid;gap:.9rem;margin:0;padding-top:.9rem;border-top:3px solid var(--marino);font-size:.9rem;align-self:start}
 .datos dt{font-size:.75rem;font-weight:600;color:var(--tinta-suave)}
 .datos dd{margin:0;font-weight:600}
 
@@ -976,9 +1008,11 @@ a{color:inherit}
 .autor__bio{margin-top:.3rem;font-size:.88rem}
 
 /* Modo Tarjeta & Modo Redes */
-.preview-stage{padding:clamp(1.25rem,4vw,2.5rem);max-width:56rem;margin-inline:auto}
+.preview-stage{padding:clamp(1.25rem,4vw,2.5rem);max-width:72rem;margin-inline:auto}
 .stage-label{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--tinta-suave);margin-bottom:.85rem}
-.card-demo-wrap{max-width:22rem}
+.card-grid-demo{display:grid;gap:1.5rem;grid-template-columns:1fr;align-items:start}
+.card-ghost{display:none;min-height:18rem;border:2px dashed var(--linea);border-radius:1.25rem;place-items:center;color:var(--tinta-suave);font-size:.85rem;font-weight:600;opacity:.6}
+@media(min-width:52rem){.card-grid-demo{grid-template-columns:repeat(3,minmax(0,1fr))}.card-ghost{display:grid}}
 .tarjeta{position:relative;display:flex;flex-direction:column;background:var(--blanco);border-radius:1.25rem;overflow:hidden;box-shadow:var(--sombra)}
 .tarjeta__media{position:relative}
 .tarjeta__cuerpo{display:flex;flex-direction:column;gap:.55rem;padding:1.15rem}
@@ -1029,6 +1063,7 @@ a{color:inherit}
 ${banner}
 ${navbar}
 <main>${content}</main>
+${footer}
 </body>
 </html>`;
 }

@@ -147,8 +147,9 @@ const textoDias = (n: number) => (n < 0 ? 'Convocatoria cerrada' : n === 0 ? 'Ci
 		position: sticky;
 		bottom: 0;
 		z-index: 40;
-		padding: 0.75rem var(--gutter);
+		padding: 0.75rem var(--gutter) calc(0.75rem + env(safe-area-inset-bottom));
 		background: rgb(246 245 251 / 0.92);
+		-webkit-backdrop-filter: blur(8px);
 		backdrop-filter: blur(8px);
 		border-top: 1px solid var(--linea);
 	}

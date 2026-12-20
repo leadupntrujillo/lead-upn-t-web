@@ -185,7 +185,7 @@ const iniciales = (nombre: string) => {
 	</section>
 
 	<!-- 01 · Learn: novedades -->
-	<section class="seccion novedades" aria-labelledby="t-novedades">
+	<section class="seccion novedades" aria-labelledby="t-novedades" data-seccion="learn">
 		<div class="contenedor novedades__grid">
 			<div class="cabeza">
 				<div class="cabeza__titulos">
@@ -285,6 +285,7 @@ const iniciales = (nombre: string) => {
 		id="pilares"
 		class="seccion pilares-sec"
 		aria-labelledby="t-pilares"
+		data-seccion="explore"
 	>
 		<div class="contenedor pilares-sec__grid">
 			<div class="pilares-sec__intro">
@@ -310,7 +311,7 @@ const iniciales = (nombre: string) => {
 
 	<!-- 03 · Aspire: comunidad (cifras + testimonio) -->
 	{(cifras.length > 0 || testimonios.length > 0) && (
-		<section class="seccion aspire" aria-labelledby="t-comunidad">
+		<section class="seccion aspire" aria-labelledby="t-comunidad" data-seccion="aspire">
 			<p class="aspire__fondo titulo" aria-hidden="true">
 				Aspire
 			</p>
@@ -423,8 +424,36 @@ const iniciales = (nombre: string) => {
 	)}
 
 	<!-- 04 · Discover: súmate -->
-	<Unete kicker="04 · Discover" />
+	<Unete kicker="04 · Discover" seccion="discover" />
 </Layout>
+
+<script>
+	// Transición con máscara de colores LEAD en las 4 secciones principales
+	// (solo costuras y titular en GPU: cero costo de scroll y cero texto bloqueado).
+	const secciones = document.querySelectorAll<HTMLElement>("[data-seccion]");
+	const sinAnima = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+	if (secciones.length && !sinAnima && "IntersectionObserver" in window) {
+		const obsSec = new IntersectionObserver(
+			(entradas) => {
+				for (const e of entradas) {
+					if (!e.isIntersecting) continue;
+					const sec = e.target as HTMLElement;
+					obsSec.unobserve(sec);
+					sec.dataset.secEstado = "activa";
+				}
+			},
+			{ threshold: 0.04, rootMargin: "0px 0px -4% 0px" },
+		);
+
+		for (const sec of secciones) {
+			if (sec.getBoundingClientRect().top > window.innerHeight * 0.96) {
+				sec.dataset.secEstado = "espera";
+				obsSec.observe(sec);
+			}
+		}
+	}
+</script>
 
 <script>
 	// Cifras de "03 · Aspire": cuentan de 0 al valor al entrar en pantalla.
@@ -605,10 +634,21 @@ const iniciales = (nombre: string) => {
 		box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
 		color: var(--blanco);
 		text-decoration: none;
-		transition: background 0.2s;
+		transition:
+			background-color var(--t-media) ease,
+			transform var(--t-rapida) var(--ease-out);
 	}
-	.proxima:hover {
-		background: rgb(255 255 255 / 0.1);
+	@media (hover: hover) and (pointer: fine) {
+		.proxima:hover {
+			background: rgb(255 255 255 / 0.11);
+			box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.24);
+		}
+		.proxima:hover .proxima__ir::after {
+			transform: translateX(4px);
+		}
+	}
+	.proxima:active {
+		transform: scale(0.99);
 	}
 	.proxima__rotulo {
 		font-size: 0.75rem;
@@ -752,7 +792,7 @@ const iniciales = (nombre: string) => {
 		padding: 0;
 		display: grid;
 		gap: 1.5rem;
-		grid-template-columns: repeat(auto-fill, minmax(16.25rem, 1fr));
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 16.25rem), 1fr));
 		align-items: start;
 	}
 
@@ -778,6 +818,22 @@ const iniciales = (nombre: string) => {
 		border-radius: 1rem;
 		box-shadow: var(--sombra);
 		text-decoration: none;
+		transition: transform var(--t-media) var(--ease-out);
+	}
+	@media (hover: hover) and (pointer: fine) {
+		.fecha:hover {
+			transform: translateY(-2px);
+		}
+		.fecha:hover .fecha__titulo {
+			color: var(--magenta);
+		}
+		.fecha:hover .fecha__ir::after {
+			transform: translateX(4px);
+		}
+	}
+	.fecha:active {
+		transform: scale(0.99);
+		transition-duration: var(--t-rapida);
 	}
 	.fecha .proxima__hoja {
 		background: var(--marino);
@@ -794,6 +850,7 @@ const iniciales = (nombre: string) => {
 	.fecha__titulo {
 		font-weight: 700;
 		font-size: 1.05rem;
+		transition: color var(--t-rapida) ease;
 	}
 	.fecha__meta {
 		font-size: 0.875rem;
@@ -893,7 +950,7 @@ const iniciales = (nombre: string) => {
 		padding: 0;
 		display: grid;
 		gap: 2.5rem;
-		grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
 	}
 	.cifras li {
 		display: grid;
@@ -973,7 +1030,7 @@ const iniciales = (nombre: string) => {
 		margin: 0;
 		padding: 0;
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
 		gap: 1.25rem;
 	}
 	.aliado {
@@ -1084,7 +1141,7 @@ const iniciales = (nombre: string) => {
 	a.aliado:focus-visible::before {
 		opacity: 1;
 	}
-	@media (hover: hover) {
+	@media (hover: hover) and (pointer: fine) {
 		.aliado__logo {
 			filter: grayscale(1);
 			opacity: 0.8;
@@ -1096,16 +1153,14 @@ const iniciales = (nombre: string) => {
 		.aliado__flecha,
 		a.aliado::before {
 			transition:
-				transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-				box-shadow 0.35s ease,
-				filter 0.35s ease,
-				opacity 0.35s ease;
+				transform var(--t-panel) var(--ease-out),
+				filter var(--t-panel) ease,
+				opacity var(--t-panel) ease;
 		}
 	}
-	@media (hover: hover) {
+	@media (hover: hover) and (pointer: fine) {
 		a.aliado:hover {
 			transform: translateY(-6px);
-			box-shadow: 0 2px 4px rgb(22 26 78 / 0.08), 0 22px 36px -16px rgb(214 41 122 / 0.45);
 		}
 		a.aliado:hover::before {
 			opacity: 1;
@@ -1120,6 +1175,10 @@ const iniciales = (nombre: string) => {
 			opacity: 1;
 			transform: scale(1.05);
 		}
+	}
+	a.aliado:active {
+		transform: scale(0.98);
+		transition-duration: var(--t-rapida);
 	}
 	.aliados-sec__cta {
 		margin: 2.5rem 0 0;
