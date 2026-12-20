@@ -59,6 +59,11 @@ const uneteExterno = /^https?:/.test(sitio.unete.url);
 		};
 		boton.addEventListener('click', () => poner(boton.getAttribute('aria-expanded') !== 'true'));
 		cabecera.querySelectorAll('nav a').forEach((a) => a.addEventListener('click', () => poner(false)));
+		document.addEventListener('click', (e) => {
+			if (cabecera.hasAttribute('data-abierto') && e.target instanceof Node && !cabecera.contains(e.target)) {
+				poner(false);
+			}
+		});
 		document.addEventListener('keydown', (e) => {
 			if (e.key === 'Escape' && cabecera.hasAttribute('data-abierto')) {
 				poner(false);
@@ -73,9 +78,13 @@ const uneteExterno = /^https?:/.test(sitio.unete.url);
 		position: sticky;
 		top: 0;
 		z-index: 50;
-		background: var(--marino);
+		view-transition-name: sitio-header;
+		background: rgb(22 26 78 / 0.94);
+		-webkit-backdrop-filter: blur(12px);
+		backdrop-filter: blur(12px);
 		color: var(--blanco);
 		border-bottom: 1px solid rgb(255 255 255 / 0.1);
+		padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
 	}
 	.sitio__fila {
 		display: flex;
@@ -101,15 +110,32 @@ const uneteExterno = /^https?:/.test(sitio.unete.url);
 		padding: 0;
 	}
 	.sitio__nav ul a {
+		position: relative;
 		text-decoration: none;
 		font-weight: 400;
 		font-size: 0.95rem;
 		padding-block: 0.4rem;
-		border-bottom: 2px solid transparent;
+		transition: color var(--t-rapida) ease;
 	}
-	.sitio__nav ul a:hover,
-	.sitio__nav ul a[aria-current='page'] {
-		border-bottom-color: var(--magenta-claro);
+	.sitio__nav ul a::after {
+		content: '';
+		position: absolute;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		height: 2px;
+		background: var(--magenta-claro);
+		transform: scaleX(0);
+		transform-origin: left center;
+		transition: transform var(--t-media) var(--ease-out);
+	}
+	.sitio__nav ul a[aria-current='page']::after {
+		transform: scaleX(1);
+	}
+	@media (hover: hover) and (pointer: fine) {
+		.sitio__nav ul a:hover::after {
+			transform: scaleX(1);
+		}
 	}
 
 	/* Botón del menú: solo en pantallas chicas */
@@ -123,7 +149,15 @@ const uneteExterno = /^https?:/.test(sitio.unete.url);
 		border-radius: 0.6rem;
 		background: rgb(255 255 255 / 0.08);
 		color: inherit;
+		user-select: none;
 		cursor: pointer;
+		transition:
+			transform var(--t-rapida) var(--ease-out),
+			background-color var(--t-rapida) ease;
+	}
+	.sitio__boton:active {
+		transform: scale(0.94);
+		background: rgb(255 255 255 / 0.16);
 	}
 	.sitio__hamburguesa,
 	.sitio__hamburguesa::before,
@@ -133,7 +167,10 @@ const uneteExterno = /^https?:/.test(sitio.unete.url);
 		height: 2px;
 		border-radius: 2px;
 		background: currentColor;
-		transition: transform 0.2s, opacity 0.2s;
+		transition:
+			transform var(--t-media) var(--ease-out),
+			opacity var(--t-rapida) ease,
+			background-color var(--t-rapida) ease;
 	}
 	.sitio__hamburguesa {
 		position: relative;
@@ -165,19 +202,34 @@ const uneteExterno = /^https?:/.test(sitio.unete.url);
 			display: grid;
 		}
 		.sitio__nav {
-			display: none;
 			position: absolute;
 			inset: 100% 0 auto;
 			flex-direction: column;
 			align-items: stretch;
 			gap: 1rem;
-			padding: 1rem var(--gutter) 1.5rem;
+			padding: 1rem var(--gutter) calc(1.5rem + env(safe-area-inset-bottom));
 			background: var(--marino);
 			border-bottom: 1px solid rgb(255 255 255 / 0.1);
 			box-shadow: 0 18px 30px -18px rgb(0 0 0 / 0.6);
+			opacity: 0;
+			visibility: hidden;
+			pointer-events: none;
+			transform: translateY(-0.5rem) scale(0.98);
+			transform-origin: top center;
+			transition:
+				opacity var(--t-panel) var(--ease-drawer),
+				transform var(--t-panel) var(--ease-drawer),
+				visibility 0s linear var(--t-panel);
 		}
 		[data-abierto] .sitio__nav {
-			display: flex;
+			opacity: 1;
+			visibility: visible;
+			pointer-events: auto;
+			transform: translateY(0) scale(1);
+			transition:
+				opacity var(--t-panel) var(--ease-drawer),
+				transform var(--t-panel) var(--ease-drawer),
+				visibility 0s linear 0s;
 		}
 		.sitio__nav ul {
 			flex-direction: column;
@@ -185,10 +237,18 @@ const uneteExterno = /^https?:/.test(sitio.unete.url);
 			gap: 0;
 		}
 		.sitio__nav ul a {
-			display: block;
-			padding: 0.85rem 0;
+			display: flex;
+			align-items: center;
+			min-height: 3rem;
+			padding: 0.75rem 0;
 			font-size: 1.05rem;
 			border-bottom: 1px solid rgb(255 255 255 / 0.08);
+		}
+		.sitio__nav ul a::after {
+			display: none;
+		}
+		.sitio__nav ul a:active {
+			color: var(--magenta-claro);
 		}
 		.sitio__nav ul a[aria-current='page'] {
 			color: var(--magenta-claro);

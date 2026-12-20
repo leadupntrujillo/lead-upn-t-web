@@ -38,13 +38,25 @@ const Etiqueta = enlace ? 'a' : 'span';
 		line-height: 1.4;
 		text-decoration: none;
 		color: var(--marino);
+		transition: color var(--t-rapida) ease;
 	}
 	.chip--oscuro {
 		color: var(--blanco);
 	}
-	a.chip:hover {
-		text-decoration: underline;
-		text-underline-offset: 0.2em;
+	@media (hover: hover) and (pointer: fine) {
+		a.chip:hover {
+			text-decoration: underline;
+			text-underline-offset: 0.2em;
+		}
+		a.chip:hover .chip__punto {
+			transform: scale(1.2);
+		}
+	}
+	@media (pointer: coarse) {
+		a.chip {
+			min-height: 2.25rem;
+			padding-block: 0.25rem;
+		}
 	}
 	.chip__punto {
 		width: 0.7rem;
@@ -53,6 +65,7 @@ const Etiqueta = enlace ? 'a' : 'span';
 		border-radius: 50%;
 		background: var(--punto);
 		box-shadow: 0 0 0 2px var(--blanco);
+		transition: transform var(--t-rapida) var(--ease-out);
 	}
 	.chip--oscuro .chip__punto {
 		box-shadow: 0 0 0 2px rgb(255 255 255 / 0.25);

@@ -24,6 +24,11 @@
 		gap: 0.7rem;
 		text-decoration: none;
 		color: var(--blanco);
+		user-select: none;
+		transition: transform var(--t-rapida) var(--ease-out);
+	}
+	.logo:active {
+		transform: scale(0.97);
 	}
 	.logo__marca {
 		width: 3rem;
@@ -31,6 +36,12 @@
 		background: var(--degradado-vertical);
 		-webkit-mask: url('/brand/lead-mark.svg') center / contain no-repeat;
 		mask: url('/brand/lead-mark.svg') center / contain no-repeat;
+		transition: transform var(--t-media) var(--ease-out);
+	}
+	@media (hover: hover) and (pointer: fine) {
+		.logo:hover .logo__marca {
+			transform: scale(1.06);
+		}
 	}
 	.logo__texto {
 		display: grid;

@@ -87,10 +87,27 @@ const aviso = d.estado === 'borrador' ? 'Borrador' : d.estado === 'en-revision' 
 		box-shadow:
 			0 1px 2px rgb(22 26 78 / 0.08),
 			0 24px 48px -24px rgb(22 26 78 / 0.35);
-		transition: transform 0.2s;
+		transition:
+			transform var(--t-media) var(--ease-out),
+			box-shadow var(--t-media) var(--ease-out);
 	}
-	.principal:hover {
-		transform: translateY(-4px);
+	@media (hover: hover) and (pointer: fine) {
+		.principal:hover {
+			transform: translateY(-4px);
+			box-shadow:
+				0 4px 10px rgb(22 26 78 / 0.08),
+				0 30px 56px -22px rgb(22 26 78 / 0.42);
+		}
+		.principal:hover .principal__foto {
+			transform: rotate(-1deg) scale(1.02);
+		}
+		.principal:hover .principal__titulo {
+			color: var(--magenta);
+		}
+	}
+	.principal:active {
+		transform: scale(0.99);
+		transition-duration: var(--t-rapida);
 	}
 	.principal:focus-within {
 		outline: 3px solid var(--coral);
@@ -112,6 +129,7 @@ const aviso = d.estado === 'borrador' ? 'Borrador' : d.estado === 'en-revision' 
 		object-fit: cover;
 		/* Los afiches llevan el título arriba */
 		object-position: center top;
+		transition: transform var(--t-panel) var(--ease-out);
 	}
 	.principal__foto--vacia {
 		display: grid;
@@ -154,6 +172,7 @@ const aviso = d.estado === 'borrador' ? 'Borrador' : d.estado === 'en-revision' 
 	.principal__titulo {
 		font-size: clamp(2.5rem, 5vw, 4.75rem);
 		line-height: 0.95;
+		transition: color var(--t-rapida) ease;
 	}
 	.principal__titulo a {
 		text-decoration: none;
@@ -195,8 +214,10 @@ const aviso = d.estado === 'borrador' ? 'Borrador' : d.estado === 'en-revision' 
 		color: var(--tinta-suave);
 		text-decoration: none;
 	}
-	.principal__etiquetas a:hover {
-		color: var(--magenta);
+	@media (hover: hover) and (pointer: fine) {
+		.principal__etiquetas a:hover {
+			color: var(--magenta);
+		}
 	}
 	.solo-movil {
 		display: none;

@@ -605,10 +605,22 @@ const iniciales = (nombre: string) => {
 		box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
 		color: var(--blanco);
 		text-decoration: none;
-		transition: background 0.2s;
+		transition:
+			background-color var(--t-media) ease,
+			box-shadow var(--t-media) ease,
+			transform var(--t-rapida) var(--ease-out);
 	}
-	.proxima:hover {
-		background: rgb(255 255 255 / 0.1);
+	@media (hover: hover) and (pointer: fine) {
+		.proxima:hover {
+			background: rgb(255 255 255 / 0.11);
+			box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.24);
+		}
+		.proxima:hover .proxima__ir::after {
+			transform: translateX(4px);
+		}
+	}
+	.proxima:active {
+		transform: scale(0.99);
 	}
 	.proxima__rotulo {
 		font-size: 0.75rem;
@@ -752,7 +764,7 @@ const iniciales = (nombre: string) => {
 		padding: 0;
 		display: grid;
 		gap: 1.5rem;
-		grid-template-columns: repeat(auto-fill, minmax(16.25rem, 1fr));
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 16.25rem), 1fr));
 		align-items: start;
 	}
 
@@ -778,6 +790,25 @@ const iniciales = (nombre: string) => {
 		border-radius: 1rem;
 		box-shadow: var(--sombra);
 		text-decoration: none;
+		transition:
+			transform var(--t-media) var(--ease-out),
+			box-shadow var(--t-media) var(--ease-out);
+	}
+	@media (hover: hover) and (pointer: fine) {
+		.fecha:hover {
+			transform: translateY(-2px);
+			box-shadow: var(--sombra-hover);
+		}
+		.fecha:hover .fecha__titulo {
+			color: var(--magenta);
+		}
+		.fecha:hover .fecha__ir::after {
+			transform: translateX(4px);
+		}
+	}
+	.fecha:active {
+		transform: scale(0.99);
+		transition-duration: var(--t-rapida);
 	}
 	.fecha .proxima__hoja {
 		background: var(--marino);
@@ -794,6 +825,7 @@ const iniciales = (nombre: string) => {
 	.fecha__titulo {
 		font-weight: 700;
 		font-size: 1.05rem;
+		transition: color var(--t-rapida) ease;
 	}
 	.fecha__meta {
 		font-size: 0.875rem;
@@ -893,7 +925,7 @@ const iniciales = (nombre: string) => {
 		padding: 0;
 		display: grid;
 		gap: 2.5rem;
-		grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
 	}
 	.cifras li {
 		display: grid;
@@ -973,7 +1005,7 @@ const iniciales = (nombre: string) => {
 		margin: 0;
 		padding: 0;
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
 		gap: 1.25rem;
 	}
 	.aliado {
@@ -1084,7 +1116,7 @@ const iniciales = (nombre: string) => {
 	a.aliado:focus-visible::before {
 		opacity: 1;
 	}
-	@media (hover: hover) {
+	@media (hover: hover) and (pointer: fine) {
 		.aliado__logo {
 			filter: grayscale(1);
 			opacity: 0.8;
@@ -1096,13 +1128,13 @@ const iniciales = (nombre: string) => {
 		.aliado__flecha,
 		a.aliado::before {
 			transition:
-				transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-				box-shadow 0.35s ease,
-				filter 0.35s ease,
-				opacity 0.35s ease;
+				transform var(--t-panel) var(--ease-out),
+				box-shadow var(--t-panel) ease,
+				filter var(--t-panel) ease,
+				opacity var(--t-panel) ease;
 		}
 	}
-	@media (hover: hover) {
+	@media (hover: hover) and (pointer: fine) {
 		a.aliado:hover {
 			transform: translateY(-6px);
 			box-shadow: 0 2px 4px rgb(22 26 78 / 0.08), 0 22px 36px -16px rgb(214 41 122 / 0.45);
@@ -1120,6 +1152,10 @@ const iniciales = (nombre: string) => {
 			opacity: 1;
 			transform: scale(1.05);
 		}
+	}
+	a.aliado:active {
+		transform: scale(0.98);
+		transition-duration: var(--t-rapida);
 	}
 	.aliados-sec__cta {
 		margin: 2.5rem 0 0;

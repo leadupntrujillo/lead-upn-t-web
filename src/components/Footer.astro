@@ -86,17 +86,28 @@ const redes = Object.entries(sitio.redes).filter((r): r is [string, string] => B
 	.pie {
 		background: var(--marino);
 		color: var(--blanco);
-		padding-block: 4.5rem 2rem;
+		padding-block: 4.5rem calc(2rem + env(safe-area-inset-bottom));
+		padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
 		margin-top: auto;
 		font-size: 0.9375rem;
 	}
 	.pie a {
 		color: var(--blanco);
 		text-decoration: none;
+		transition: color var(--t-rapida) ease;
 	}
-	.pie a:hover {
-		text-decoration: underline;
-		text-underline-offset: 4px;
+	@media (hover: hover) and (pointer: fine) {
+		.pie a:hover {
+			color: var(--magenta-claro);
+			text-decoration: underline;
+			text-underline-offset: 4px;
+		}
+		.pie__simbolo:hover span {
+			transform: scale(1.05);
+		}
+		.pie__red:hover .pie__ico {
+			transform: scale(1.12);
+		}
 	}
 	.pie__grid {
 		display: flex;
@@ -117,6 +128,7 @@ const redes = Object.entries(sitio.redes).filter((r): r is [string, string] => B
 		background: var(--degradado-vertical);
 		-webkit-mask: url('/brand/lead-mark.svg') center / contain no-repeat;
 		mask: url('/brand/lead-mark.svg') center / contain no-repeat;
+		transition: transform var(--t-media) var(--ease-out);
 	}
 	.pie__lema {
 		font-size: clamp(2.25rem, 4vw, 2.75rem);
@@ -161,6 +173,14 @@ const redes = Object.entries(sitio.redes).filter((r): r is [string, string] => B
 		stroke-width: 2;
 		stroke-linecap: round;
 		stroke-linejoin: round;
+		transition: transform var(--t-rapida) var(--ease-out);
+	}
+	@media (pointer: coarse) {
+		.pie__columna a {
+			display: inline-flex;
+			align-items: center;
+			min-height: 2.75rem;
+		}
 	}
 	.pie__legal {
 		display: flex;

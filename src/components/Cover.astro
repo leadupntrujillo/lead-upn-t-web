@@ -45,6 +45,7 @@ const { imagen, ratio = '16 / 9', prioridad = false, sizes = '(min-width: 72rem)
 		height: auto;
 		object-fit: cover;
 		background: var(--lavanda);
+		transition: transform var(--t-media) var(--ease-out);
 	}
 	.cover--vacia {
 		display: grid;
@@ -62,5 +63,6 @@ const { imagen, ratio = '16 / 9', prioridad = false, sizes = '(min-width: 72rem)
 		opacity: 0.85;
 		-webkit-mask: url('/brand/lead-mark.svg') center / contain no-repeat;
 		mask: url('/brand/lead-mark.svg') center / contain no-repeat;
+		transition: transform var(--t-media) var(--ease-out), opacity var(--t-rapida) ease;
 	}
 </style>

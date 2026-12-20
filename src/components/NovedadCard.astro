@@ -43,15 +43,17 @@ const sinImagenConvocatoria = f === 'convocatoria' && !(d.imagen ?? d.galeria[0]
 	{
 		conPortada && (
 			<div class="tarjeta__media">
-				{sinImagenConvocatoria ? (
-					<div class="tarjeta__convoca" style={`aspect-ratio:${ratio}`} aria-hidden="true">
-						<p class="titulo">
-							Súmate a <span class="caja">LEAD</span>
-						</p>
-					</div>
-				) : (
-					<Cover imagen={d.imagen ?? d.galeria[0] ?? null} ratio={ratio} />
-				)}
+				<div class="tarjeta__marco">
+					{sinImagenConvocatoria ? (
+						<div class="tarjeta__convoca" style={`aspect-ratio:${ratio}`} aria-hidden="true">
+							<p class="titulo">
+								Súmate a <span class="caja">LEAD</span>
+							</p>
+						</div>
+					) : (
+						<Cover imagen={d.imagen ?? d.galeria[0] ?? null} ratio={ratio} />
+					)}
+				</div>
 				{hojita && (
 					<span class="hojita" aria-hidden="true">
 						<span class="hojita__dia">{hojita.dia.padStart(2, '0')}</span>
@@ -111,10 +113,33 @@ const sinImagenConvocatoria = f === 'convocatoria' && !(d.imagen ?? d.galeria[0]
 		border-radius: 1.25rem;
 		overflow: hidden;
 		box-shadow: var(--sombra);
-		transition: transform 0.2s, box-shadow 0.2s;
+		transition:
+			transform var(--t-media) var(--ease-out),
+			box-shadow var(--t-media) var(--ease-out);
 	}
-	.tarjeta:hover {
-		transform: translateY(-4px);
+	@media (hover: hover) and (pointer: fine) {
+		.tarjeta:hover {
+			transform: translateY(-4px);
+			box-shadow: var(--sombra-hover);
+		}
+		.tarjeta:hover .tarjeta__marco :global(img.cover) {
+			transform: scale(1.03);
+		}
+		.tarjeta:hover .tarjeta__marco :global(.cover__marca) {
+			transform: scale(1.06);
+			opacity: 1;
+		}
+		.tarjeta:hover .tarjeta__titulo {
+			color: var(--magenta);
+		}
+		.tarjeta--anuncio:hover .tarjeta__titulo,
+		.tarjeta--logros:hover .tarjeta__titulo {
+			color: var(--magenta-claro);
+		}
+	}
+	.tarjeta:active {
+		transform: scale(0.985);
+		transition-duration: var(--t-rapida);
 	}
 	.tarjeta:focus-within {
 		outline: 3px solid var(--coral);
@@ -123,6 +148,9 @@ const sinImagenConvocatoria = f === 'convocatoria' && !(d.imagen ?? d.galeria[0]
 
 	.tarjeta__media {
 		position: relative;
+	}
+	.tarjeta__marco {
+		overflow: hidden;
 	}
 	.tarjeta__cuerpo {
 		display: flex;
@@ -141,6 +169,7 @@ const sinImagenConvocatoria = f === 'convocatoria' && !(d.imagen ?? d.galeria[0]
 	.tarjeta__titulo {
 		font-size: 1.625rem;
 		line-height: 1.05;
+		transition: color var(--t-rapida) ease;
 	}
 	/* El enlace del título cubre toda la tarjeta */
 	.tarjeta__titulo a {
@@ -256,10 +285,11 @@ const sinImagenConvocatoria = f === 'convocatoria' && !(d.imagen ?? d.galeria[0]
 		}
 		.tarjeta--grande .tarjeta__media {
 			flex: 1.25;
-		}
-		.tarjeta--grande .tarjeta__media {
 			max-height: 30rem;
 			overflow: hidden;
+		}
+		.tarjeta--grande .tarjeta__marco {
+			height: 100%;
 		}
 		.tarjeta--grande .tarjeta__media :global(.cover) {
 			height: 100%;
@@ -304,7 +334,7 @@ const sinImagenConvocatoria = f === 'convocatoria' && !(d.imagen ?? d.galeria[0]
 	.tarjeta--post-ig {
 		padding: 0.75rem 0.75rem 0.5rem;
 	}
-	.tarjeta--post-ig .tarjeta__media :global(.cover) {
+	.tarjeta--post-ig .tarjeta__marco {
 		border-radius: 0.625rem;
 	}
 	.tarjeta--post-ig .tarjeta__cuerpo {
@@ -369,7 +399,13 @@ const sinImagenConvocatoria = f === 'convocatoria' && !(d.imagen ?? d.galeria[0]
 		border-radius: 0;
 		border-left: 4px solid var(--magenta);
 	}
-	.tarjeta--breve:hover {
+	@media (hover: hover) and (pointer: fine) {
+		.tarjeta--breve:hover {
+			transform: translateX(4px);
+			box-shadow: none;
+		}
+	}
+	.tarjeta--breve:active {
 		transform: none;
 	}
 	.tarjeta--breve .tarjeta__cuerpo {
