@@ -5,15 +5,17 @@ import { getSitio } from '../lib/queries';
 interface Props {
 	/** Antetítulo, p. ej. "04 · Discover" en la portada. */
 	kicker?: string;
+	/** Activa la transición con máscara de marca en la portada principal. */
+	mascara?: boolean;
 }
 
-const { kicker } = Astro.props;
+const { kicker, mascara = false } = Astro.props;
 const sitio = await getSitio();
 const externo = /^https?:/.test(sitio.unete.url);
 const esInstagram = sitio.unete.url.includes('instagram.com');
 ---
 
-<section id="unete" class="unete" aria-labelledby="t-unete">
+<section id="unete" class="unete" aria-labelledby="t-unete" data-mascara={mascara ? 'discover' : undefined}>
 	<p class="unete__fondo titulo" aria-hidden="true">&gt;&gt;&gt;</p>
 	<div class="contenedor unete__fila">
 		<div class="unete__texto">

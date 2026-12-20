@@ -400,3 +400,130 @@ button.pill:active {
 	color: var(--tinta-suave);
 	text-align: right;
 }
+
+/* ---------- Transición con máscara de colores LEAD (secciones principales) ---------- */
+[data-mascara] {
+	position: relative;
+	overflow: clip;
+	isolation: isolate;
+	--mascara-grad: var(--degradado);
+	--mascara-borde: var(--degradado);
+}
+[data-mascara='learn'] {
+	--mascara-grad: linear-gradient(110deg, var(--coral) 0%, var(--magenta) 58%, var(--marino) 100%);
+	--mascara-borde: linear-gradient(90deg, var(--coral), var(--magenta));
+}
+[data-mascara='explore'] {
+	--mascara-grad: linear-gradient(110deg, var(--magenta) 0%, var(--morado) 64%, var(--marino) 100%);
+	--mascara-borde: linear-gradient(90deg, var(--magenta), var(--morado));
+}
+[data-mascara='aspire'] {
+	--mascara-grad: linear-gradient(110deg, var(--morado) 0%, var(--magenta) 52%, var(--coral) 100%);
+	--mascara-borde: linear-gradient(90deg, var(--morado), var(--coral));
+}
+[data-mascara='discover'] {
+	--mascara-grad: linear-gradient(110deg, var(--noche) 0%, var(--marino) 44%, var(--morado) 80%, var(--coral) 100%);
+	--mascara-borde: var(--degradado);
+}
+
+/* Filete superior en el color de la sección */
+[data-mascara]::before {
+	content: '';
+	position: absolute;
+	inset: 0 0 auto 0;
+	height: 4px;
+	z-index: 3;
+	background: var(--mascara-borde);
+	transform-origin: left center;
+	pointer-events: none;
+}
+[data-mascara-estado='espera']::before {
+	transform: scaleX(0);
+}
+[data-mascara-estado='activa']::before {
+	animation: mascara-linea 720ms var(--ease-out) both;
+}
+
+/* Cortina con máscara diagonal (solo GPU: clip-path, nunca bloquea clics) */
+[data-mascara]::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	z-index: 4;
+	background: var(--mascara-grad);
+	pointer-events: none;
+	display: none;
+}
+[data-mascara-estado='espera']::after {
+	display: block;
+	clip-path: polygon(0% 0%, 0% 0%, 0% 100%, 0% 100%);
+}
+[data-mascara-estado='activa']::after {
+	display: block;
+	animation: mascara-cortina 780ms var(--ease-in-out) both;
+}
+[data-mascara-estado='lista']::after {
+	display: none;
+}
+
+/* Contenido de la sección: se descubre justo detrás del barrido de máscara */
+[data-mascara-estado='espera'] > * {
+	opacity: 0;
+	transform: translateY(16px);
+}
+[data-mascara-estado='activa'] > * {
+	animation: mascara-contenido 780ms var(--ease-out) both;
+}
+
+@keyframes mascara-cortina {
+	0% {
+		clip-path: polygon(0% 0%, 0% 0%, 0% 100%, 0% 100%);
+	}
+	22% {
+		clip-path: polygon(0% 0%, 64% 0%, 50% 100%, 0% 100%);
+	}
+	42% {
+		clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%);
+	}
+	48% {
+		clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%);
+	}
+	74% {
+		clip-path: polygon(56% 0%, 100% 0%, 100% 100%, 42% 100%);
+	}
+	100% {
+		clip-path: polygon(100% 0%, 100% 0%, 100% 100%, 100% 100%);
+	}
+}
+
+@keyframes mascara-contenido {
+	0%,
+	42% {
+		opacity: 0;
+		transform: translateY(16px);
+	}
+	100% {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+@keyframes mascara-linea {
+	0% {
+		transform: scaleX(0);
+	}
+	100% {
+		transform: scaleX(1);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	[data-mascara]::after {
+		display: none !important;
+	}
+	[data-mascara-estado='espera']::before,
+	[data-mascara-estado='espera'] > * {
+		opacity: 1;
+		transform: none;
+	}
+}

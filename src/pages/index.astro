@@ -185,7 +185,7 @@ const iniciales = (nombre: string) => {
 	</section>
 
 	<!-- 01 · Learn: novedades -->
-	<section class="seccion novedades" aria-labelledby="t-novedades">
+	<section class="seccion novedades" aria-labelledby="t-novedades" data-mascara="learn">
 		<div class="contenedor novedades__grid">
 			<div class="cabeza">
 				<div class="cabeza__titulos">
@@ -285,6 +285,7 @@ const iniciales = (nombre: string) => {
 		id="pilares"
 		class="seccion pilares-sec"
 		aria-labelledby="t-pilares"
+		data-mascara="explore"
 	>
 		<div class="contenedor pilares-sec__grid">
 			<div class="pilares-sec__intro">
@@ -310,7 +311,7 @@ const iniciales = (nombre: string) => {
 
 	<!-- 03 · Aspire: comunidad (cifras + testimonio) -->
 	{(cifras.length > 0 || testimonios.length > 0) && (
-		<section class="seccion aspire" aria-labelledby="t-comunidad">
+		<section class="seccion aspire" aria-labelledby="t-comunidad" data-mascara="aspire">
 			<p class="aspire__fondo titulo" aria-hidden="true">
 				Aspire
 			</p>
@@ -423,8 +424,44 @@ const iniciales = (nombre: string) => {
 	)}
 
 	<!-- 04 · Discover: súmate -->
-	<Unete kicker="04 · Discover" />
+	<Unete kicker="04 · Discover" mascara />
 </Layout>
+
+<script>
+	// Transición con máscara de colores LEAD para las 4 secciones principales
+	// (01 · Learn, 02 · Explore, 03 · Aspire, 04 · Discover).
+	// Sin JS, con movimiento reducido o si la sección ya está visible, queda abierta al instante.
+	const seccionesMascara = document.querySelectorAll<HTMLElement>("[data-mascara]");
+	const motionReducido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+	if (seccionesMascara.length && !motionReducido && "IntersectionObserver" in window) {
+		const obsMascara = new IntersectionObserver(
+			(entradas) => {
+				for (const e of entradas) {
+					if (!e.isIntersecting) continue;
+					const sec = e.target as HTMLElement;
+					obsMascara.unobserve(sec);
+					sec.dataset.mascaraEstado = "activa";
+					window.setTimeout(() => {
+						if (sec.dataset.mascaraEstado === "activa") {
+							sec.dataset.mascaraEstado = "lista";
+						}
+					}, 860);
+				}
+			},
+			{ threshold: 0.05, rootMargin: "0px 0px -6% 0px" },
+		);
+
+		for (const sec of seccionesMascara) {
+			const rect = sec.getBoundingClientRect();
+			// Solo se prepara la máscara para secciones que aún están debajo de la ventana inicial
+			if (rect.top >= window.innerHeight * 0.92) {
+				sec.dataset.mascaraEstado = "espera";
+				obsMascara.observe(sec);
+			}
+		}
+	}
+</script>
 
 <script>
 	// Cifras de "03 · Aspire": cuentan de 0 al valor al entrar en pantalla.
