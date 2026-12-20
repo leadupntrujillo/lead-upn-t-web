@@ -10,11 +10,13 @@
 
 | Tecnología | Rol |
 |---|---|
-| Astro 6 | Framework (SSG) |
-| Notion API | Fuente de contenido |
-| Cloudflare Pages | Hosting |
+| Astro 7 | Framework (SSG) |
+| Sanity CMS (`studio/`) | CMS editorial (respaldo compatible con Notion vía `CMS_SOURCE=notion`) |
+| Cloudflare | Hosting estático |
 | pnpm | Gestor de paquetes |
 | Node.js `>=22.12.0` | Runtime |
+
+> **Guía de Sanity CMS, Studio editorial y Vista Previa:** ver [`docs/sanity-cms.md`](./docs/sanity-cms.md).
 
 ## Empezar
 

@@ -3,7 +3,7 @@ import type { CollectionEntry } from 'astro:content';
 import { fechaCorta, minutosDeLectura, modalidadTexto, partesDeFecha } from '../lib/format';
 import { extraerCifras, extraerCita } from '../lib/html';
 import { finDelEvento } from '../lib/novedades';
-import { FORMATOS_INFO } from '../lib/notion/formatos';
+import { FORMATOS_INFO } from '../lib/cms/formatos';
 import Cover from './Cover.astro';
 import PilarChip from './PilarChip.astro';
 
@@ -25,8 +25,8 @@ const href = `/novedades/${entry.id}`;
 const html = entry.rendered?.html ?? '';
 
 const conPortada = !['anuncio', 'breve', 'logros', 'entrevista'].includes(f);
-const cifra = f === 'logros' ? extraerCifras(html).cifras[0] : undefined;
-const cita = f === 'entrevista' ? extraerCita(html).cita : null;
+const cifra = f === 'logros' ? (d.cifrasDestacadas[0] ?? extraerCifras(html).cifras[0]) : undefined;
+const cita = f === 'entrevista' ? (d.fraseDestacada || extraerCita(html).cita) : null;
 
 const evento = d.fechaEvento;
 const hojita = (f === 'evento' || f === 'convocatoria') && evento ? partesDeFecha(evento.inicio, evento.conHora) : null;

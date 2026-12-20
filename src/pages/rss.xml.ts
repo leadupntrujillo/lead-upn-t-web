@@ -1,6 +1,6 @@
 import rss from '@astrojs/rss';
 import type { APIRoute } from 'astro';
-import { FORMATOS_INFO } from '../lib/notion/formatos';
+import { FORMATOS_INFO } from '../lib/cms/formatos';
 import { getNovedades, getSitio } from '../lib/queries';
 import { NOMBRE } from '../lib/seo';
 

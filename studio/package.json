@@ -1,0 +1,35 @@
+{
+  "name": "lead-upn-t-studio",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Sanity Studio editorial para LEAD UPN Trujillo",
+  "packageManager": "pnpm@10.22.0",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "sanity dev",
+    "start": "sanity start",
+    "build": "sanity build",
+    "deploy": "sanity deploy",
+    "deploy-graphql": "sanity graphql deploy",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@sanity/icons": "^5.4.1",
+    "@sanity/image-url": "^2.2.0",
+    "@sanity/locale-es-es": "^1.2.41",
+    "@sanity/ui": "^4.4.16",
+    "@sanity/vision": "^7.1.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sanity": "^7.1.0",
+    "styled-components": "^6.7.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.5",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "typescript": "^5.9.3"
+  }
+}

@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs';
 import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { extname, join, resolve } from 'node:path';
 import sharp from 'sharp';
+import { ANCHOS, ANCHO_BASE, anchoBase, anchosPara, type ImageRef } from '../cms/images';
 import type { FileRef } from './assets';
 
 /**
@@ -11,36 +12,14 @@ import type { FileRef } from './assets';
  * Se guarda su ancho y alto para que la página no "salte" al cargar.
  */
 
-export interface ImageRef {
-	src: string;
-	alt: string;
-	width: number | null;
-	height: number | null;
-	/** "url 480w, url 960w, ..." (vacío si la imagen no se pudo optimizar, p. ej. SVG). */
-	srcset: string;
-}
+export { ANCHOS, anchoBase, anchosPara, type ImageRef };
 
-export const ANCHOS = [480, 960, 1600] as const;
-/** El `src` por defecto (navegadores sin srcset y la imagen para compartir). */
-const ANCHO_BASE = 960;
 const CALIDAD = 78;
 
 const CACHE_DIR = resolve(process.cwd(), '.cache', 'notion');
 const OUT_DIR = resolve(process.cwd(), 'public', '_notion');
 const PUBLIC_PREFIX = '/_notion';
 const RASTER = new Set(['.jpg', '.jpeg', '.png', '.webp', '.avif', '.tif', '.tiff', '.heic', '.heif']);
-
-/** Anchos a generar para una imagen de `original` px: nunca se agranda. */
-export function anchosPara(original: number): number[] {
-	const out = new Set<number>();
-	for (const w of ANCHOS) out.add(Math.min(w, original));
-	return [...out].sort((a, b) => a - b);
-}
-
-/** Ancho que va en `src`: el de 960 o el mayor disponible por debajo. */
-export function anchoBase(anchos: number[]): number {
-	return anchos.filter((w) => w <= ANCHO_BASE).at(-1) ?? anchos[0]!;
-}
 
 /** El enlace respondió con algo que no es una imagen (p. ej. la página de inicio de sesión de Google Drive). */
 class NoEsImagen extends Error {}

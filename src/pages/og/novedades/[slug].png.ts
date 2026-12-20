@@ -1,6 +1,6 @@
 import type { APIRoute, GetStaticPaths } from 'astro';
 import { fechaCorta } from '../../../lib/format';
-import { FORMATOS_INFO } from '../../../lib/notion/formatos';
+import { FORMATOS_INFO } from '../../../lib/cms/formatos';
 import { rutaPublica } from '../../../lib/notion/images';
 import { tarjetaNovedad } from '../../../lib/og/tarjeta';
 import { getNovedades } from '../../../lib/queries';
@@ -17,11 +17,17 @@ export const GET: APIRoute = async ({ props }) => {
 	const foto = d.imagen ?? d.galeria[0] ?? null;
 	const fecha = d.fechaEvento && (d.formato === 'evento' || d.formato === 'convocatoria') ? d.fechaEvento : null;
 	const etiqueta = [FORMATOS_INFO[d.formato].nombre, fecha ? fechaCorta(fecha.inicio, fecha.conHora) : null].filter(Boolean).join(' · ');
+	const fotoOrigen = !foto
+		? null
+		: foto.src.startsWith('/_notion/')
+			? rutaPublica(foto.src)
+			: /^https?:\/\//i.test(foto.src)
+				? foto.src
+				: null;
 	const png = await tarjetaNovedad({
 		titulo: d.titulo,
 		etiqueta,
-		// Solo fotos locales ya optimizadas (las externas sin descargar se omiten).
-		foto: foto?.src.startsWith('/_notion/') ? rutaPublica(foto.src) : null,
+		foto: fotoOrigen,
 	});
 	return new Response(new Uint8Array(png), { headers: { 'Content-Type': 'image/png' } });
 };
