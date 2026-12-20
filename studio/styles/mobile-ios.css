@@ -1,0 +1,249 @@
+/*
+ * Ajustes móviles y específicos para iPhone (iOS Safari) en Sanity Studio.
+ * Sigue reglas de plataforma: media queries por capacidad, 16px en inputs táctiles
+ * (evita auto-zoom de Safari sin bloquear el zoom de accesibilidad) y safe areas.
+ */
+
+html {
+	-webkit-tap-highlight-color: transparent;
+	-webkit-text-size-adjust: 100%;
+}
+
+/* Evita el auto-zoom permanente de iOS Safari al enfocar inputs en pantallas táctiles */
+@media (pointer: coarse) {
+	input,
+	textarea,
+	select {
+		font-size: 16px !important;
+	}
+}
+
+/* Elimina demora de tap y selección accidental de etiquetas en botones */
+.lead-navbar a,
+.lead-preview button,
+.lead-preview a {
+	touch-action: manipulation;
+	user-select: none;
+	-webkit-user-select: none;
+	-webkit-touch-callout: none;
+}
+
+/* ---------- Cabecera LEAD responsive ---------- */
+
+.lead-navbar__bar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	padding: max(7px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 7px
+		max(16px, env(safe-area-inset-left, 0px));
+	background:
+		radial-gradient(60% 180% at 100% 0%, rgba(140, 63, 209, 0.35), transparent 60%),
+		radial-gradient(45% 180% at 0% 100%, rgba(214, 41, 122, 0.25), transparent 60%),
+		#0b0e33;
+	color: #ffffff;
+	font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+	font-size: 12px;
+	width: 100%;
+	box-sizing: border-box;
+	overflow: hidden;
+}
+
+.lead-navbar__left {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+	overflow: hidden;
+}
+
+.lead-navbar__brand {
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	letter-spacing: 0.08em;
+	font-weight: 700;
+	white-space: nowrap;
+	min-width: 0;
+}
+
+.lead-navbar__sep {
+	width: 2px;
+	height: 14px;
+	background: #d6297a;
+	display: inline-block;
+	flex-shrink: 0;
+}
+
+.lead-navbar__campus {
+	color: #e8e7f7;
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.lead-navbar__badge {
+	padding: 2px 8px;
+	border-radius: 999px;
+	background: rgba(255, 255, 255, 0.12);
+	color: #e86bb0;
+	font-weight: 600;
+	font-size: 11px;
+	white-space: nowrap;
+}
+
+.lead-navbar__cta {
+	color: #ffffff;
+	text-decoration: none;
+	font-weight: 600;
+	font-size: 11px;
+	padding: 5px 11px;
+	border-radius: 999px;
+	background: linear-gradient(100deg, #d6297a, #8c3fd1);
+	white-space: nowrap;
+	flex-shrink: 0;
+	transition: transform 120ms ease-out, filter 120ms ease-out;
+}
+
+.lead-navbar__cta:active {
+	transform: scale(0.96);
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.lead-navbar__cta:hover {
+		filter: brightness(1.1);
+	}
+}
+
+.lead-navbar__cta-short {
+	display: none;
+}
+
+.lead-navbar__stripe {
+	height: 3px;
+	background: linear-gradient(90deg, #f0606a 0%, #d6297a 55%, #8c3fd1 100%);
+}
+
+@media (max-width: 640px) {
+	.lead-navbar__bar {
+		padding: max(6px, env(safe-area-inset-top, 0px)) 12px 6px 12px;
+		gap: 8px;
+	}
+	.lead-navbar__badge {
+		display: none;
+	}
+	.lead-navbar__cta-full {
+		display: none;
+	}
+	.lead-navbar__cta-short {
+		display: inline;
+	}
+}
+
+@media (max-width: 360px) {
+	.lead-navbar__campus,
+	.lead-navbar__sep {
+		display: none;
+	}
+}
+
+/* ---------- Vista previa responsive (Escritorio vs iPhone) ---------- */
+
+.lead-preview {
+	height: 100%;
+	min-height: 0;
+	width: 100%;
+	background: #e9e8f2;
+}
+
+.lead-preview__stage {
+	flex: 1;
+	min-height: 0;
+	overflow: auto;
+	overscroll-behavior: contain;
+	-webkit-overflow-scrolling: touch;
+	display: flex;
+	justify-content: center;
+	align-items: stretch;
+	padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.lead-preview__stage--mobile {
+	align-items: flex-start;
+	padding: 20px 12px max(20px, env(safe-area-inset-bottom, 0px));
+}
+
+.lead-preview__phone-wrap {
+	width: min(100%, 414px);
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 8px;
+}
+
+.lead-preview__phone {
+	width: 100%;
+	padding: 12px;
+	border-radius: 36px;
+	background: #161a4e;
+	box-shadow: 0 24px 60px rgba(11, 14, 51, 0.35);
+	box-sizing: border-box;
+}
+
+.lead-preview__notch {
+	width: 96px;
+	height: 5px;
+	border-radius: 99px;
+	background: rgba(255, 255, 255, 0.25);
+	margin: 0 auto 10px;
+}
+
+.lead-preview__iframe-mobile {
+	width: 100%;
+	height: min(760px, calc(100dvh - 220px));
+	min-height: 500px;
+	border: none;
+	border-radius: 24px;
+	background: #f6f5fb;
+	display: block;
+}
+
+.lead-preview__iframe-desktop {
+	width: 100%;
+	height: 100%;
+	min-height: 600px;
+	border: none;
+	background: #f6f5fb;
+	display: block;
+}
+
+/* En un celular real (iPhone/Android), quitamos el marco decorativo y ocupamos 100% real */
+@media (max-width: 520px) {
+	.lead-preview__stage--mobile {
+		padding: 0 0 env(safe-area-inset-bottom, 0px);
+		align-items: stretch;
+	}
+	.lead-preview__phone-wrap {
+		width: 100%;
+		height: 100%;
+		gap: 0;
+	}
+	.lead-preview__phone {
+		padding: 0;
+		border-radius: 0;
+		background: transparent;
+		box-shadow: none;
+		height: 100%;
+		flex: 1;
+		display: flex;
+	}
+	.lead-preview__notch,
+	.lead-preview__caption {
+		display: none;
+	}
+	.lead-preview__iframe-mobile,
+	.lead-preview__iframe-desktop {
+		border-radius: 0;
+		height: 100%;
+		min-height: calc(100dvh - 190px);
+	}
+}

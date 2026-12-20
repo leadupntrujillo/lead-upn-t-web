@@ -773,7 +773,7 @@ export function buildPreviewHtml(doc: PreviewDocInput, mode: PreviewMode): strin
 <html lang="es-PE">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
@@ -791,7 +791,9 @@ export function buildPreviewHtml(doc: PreviewDocInput, mode: PreviewMode): strin
 	--sombra:0 1px 2px rgb(22 26 78/.08),0 12px 28px -14px rgb(22 26 78/.3);
 }
 *,*::before,*::after{box-sizing:border-box}
-body{margin:0;font-family:var(--f-texto);font-size:1rem;line-height:1.65;color:var(--tinta);background:var(--papel);min-height:100vh}
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;overscroll-behavior:contain}
+body{margin:0;font-family:var(--f-texto);font-size:1rem;line-height:1.65;color:var(--tinta);background:var(--papel);min-height:100dvh;padding-bottom:env(safe-area-inset-bottom,0px)}
+a,button{touch-action:manipulation}
 img{display:block;max-width:100%}
 h1,h2,h3,h4,p{margin:0;text-wrap:balance}
 p{text-wrap:pretty}

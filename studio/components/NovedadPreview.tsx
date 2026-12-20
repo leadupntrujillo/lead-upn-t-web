@@ -4,7 +4,7 @@ import { MobileDeviceIcon } from '@sanity/icons/MobileDevice';
 import { SearchIcon } from '@sanity/icons/Search';
 import { ThListIcon } from '@sanity/icons/ThList';
 import { createImageUrlBuilder, type SanityImageSource } from '@sanity/image-url';
-import { Badge, Box, Button, Card, Flex, Stack, Text } from '@sanity/ui';
+import { Badge, Box, Button, Card, Flex, Text } from '@sanity/ui';
 import { useEffect, useMemo, useState } from 'react';
 import { useClient } from 'sanity';
 import {
@@ -192,10 +192,10 @@ export function NovedadPreview({ document }: NovedadPreviewProps) {
 	}, [doc, isDraft, mode, pilar, autor, resolveImageUrl]);
 
 	return (
-		<Flex direction="column" style={{ height: '100%', width: '100%', background: '#e9e8f2' }}>
+		<Flex direction="column" className="lead-preview">
 			{/* Barra de controles */}
 			<Card padding={3} borderBottom tone="default">
-				<Flex align="center" justify="space-between" gap={3} wrap="wrap">
+				<Flex align="center" justify="space-between" gap={2} wrap="wrap">
 					<Flex align="center" gap={2} wrap="wrap">
 						<Button
 							fontSize={1}
@@ -210,7 +210,7 @@ export function NovedadPreview({ document }: NovedadPreviewProps) {
 							fontSize={1}
 							padding={2}
 							icon={MobileDeviceIcon}
-							text="Celular (390px)"
+							text="Celular"
 							mode={viewport === 'mobile' ? 'default' : 'ghost'}
 							tone={viewport === 'mobile' ? 'primary' : 'default'}
 							onClick={() => setViewport('mobile')}
@@ -240,79 +240,43 @@ export function NovedadPreview({ document }: NovedadPreviewProps) {
 							fontSize={1}
 							padding={2}
 							icon={SearchIcon}
-							text="Google / Redes"
+							text="Redes"
 							mode={mode === 'redes' ? 'default' : 'ghost'}
 							tone={mode === 'redes' ? 'primary' : 'default'}
 							onClick={() => setMode('redes')}
 						/>
 						<Badge tone={isDraft ? 'caution' : 'positive'} fontSize={0}>
-							{isDraft ? 'Borrador en vivo' : 'Publicado'}
+							{isDraft ? 'Borrador' : 'Publicado'}
 						</Badge>
 					</Flex>
 				</Flex>
 			</Card>
 
 			{/* Área de previsualización */}
-			<Box
-				flex={1}
-				style={{
-					overflow: 'auto',
-					display: 'flex',
-					justifyContent: 'center',
-					alignItems: viewport === 'mobile' ? 'flex-start' : 'stretch',
-					padding: viewport === 'mobile' ? '20px 12px' : 0,
-				}}
-			>
+			<Box className={`lead-preview__stage${viewport === 'mobile' ? ' lead-preview__stage--mobile' : ''}`}>
 				{viewport === 'mobile' ? (
-					<Stack gap={2} style={{ alignItems: 'center' }}>
-						<div
-							style={{
-								width: 390 + 24,
-								padding: 12,
-								borderRadius: 36,
-								background: '#161a4e',
-								boxShadow: '0 24px 60px rgba(11, 14, 51, 0.35)',
-							}}
-						>
-							<div
-								style={{
-									width: 96,
-									height: 5,
-									borderRadius: 99,
-									background: 'rgba(255,255,255,0.25)',
-									margin: '0 auto 10px',
-								}}
-							/>
+					<div className="lead-preview__phone-wrap">
+						<div className="lead-preview__phone">
+							<div className="lead-preview__notch" aria-hidden="true" />
 							<iframe
 								title="Vista previa móvil"
 								srcDoc={srcDoc}
 								sandbox="allow-popups allow-popups-to-escape-sandbox"
-								style={{
-									width: 390,
-									height: 760,
-									border: 'none',
-									borderRadius: 24,
-									background: '#f6f5fb',
-									display: 'block',
-								}}
+								className="lead-preview__iframe-mobile"
 							/>
 						</div>
-						<Text size={0} muted>
-							Ancho real de celular: 390 px (iPhone / Android estándar)
-						</Text>
-					</Stack>
+						<div className="lead-preview__caption">
+							<Text size={0} muted>
+								Ancho simulado de celular: 390 px (iPhone / Android estándar)
+							</Text>
+						</div>
+					</div>
 				) : (
 					<iframe
 						title="Vista previa escritorio"
 						srcDoc={srcDoc}
 						sandbox="allow-popups allow-popups-to-escape-sandbox"
-						style={{
-							width: '100%',
-							height: '100%',
-							minHeight: 680,
-							border: 'none',
-							background: '#f6f5fb',
-						}}
+						className="lead-preview__iframe-desktop"
 					/>
 				)}
 			</Box>
