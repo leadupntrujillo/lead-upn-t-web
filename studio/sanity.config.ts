@@ -1,6 +1,6 @@
 import { esESLocale } from '@sanity/locale-es-es';
 import { visionTool } from '@sanity/vision';
-import { defineConfig } from 'sanity';
+import { defineConfig, isDev } from 'sanity';
 import { structureTool } from 'sanity/structure';
 import { LeadStudioIcon } from './components/LeadStudioIcon';
 import { LeadStudioNavbar } from './components/LeadStudioNavbar';
@@ -21,6 +21,13 @@ export default defineConfig({
 	projectId: process.env.SANITY_STUDIO_PROJECT_ID || 'g45rwqx9',
 	dataset: process.env.SANITY_STUDIO_DATASET || 'production',
 
+	// Desactiva módulos innecesarios o propios del trial de pago para que los editores
+	// tengan una interfaz limpia y estable (sin funciones que desaparezcan a los 30 días).
+	releases: { enabled: false },
+	tasks: { enabled: false },
+	scheduledDrafts: { enabled: false },
+	announcements: { enabled: false },
+
 	studio: {
 		components: {
 			navbar: LeadStudioNavbar,
@@ -34,7 +41,8 @@ export default defineConfig({
 			defaultDocumentNode,
 		}),
 		esESLocale({ title: 'Español' }),
-		visionTool({ title: 'GROQ (técnico)' }),
+		// La consola GROQ solo aparece en tu computadora local, no en leadupn.sanity.studio.
+		...(isDev ? [visionTool({ title: 'GROQ (técnico)' })] : []),
 	],
 
 	schema: {
@@ -44,6 +52,7 @@ export default defineConfig({
 	},
 
 	document: {
+		comments: { enabled: false },
 		actions: (input, context) =>
 			SINGLETON_TYPES.has(context.schemaType)
 				? input.filter(({ action }) => action && SINGLETON_ACTIONS.has(action))
