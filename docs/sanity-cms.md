@@ -1,6 +1,6 @@
 # Sanity CMS + Studio Editorial — LEAD UPN Trujillo
 
-Esta rama (`feat/sanity-cms`) integra **Sanity** (plan Free) como CMS editorial manteniendo el sitio público 100% estático en Astro + Cloudflare y dejando `main` (Notion) intacto hasta el cutover final.
+**Sanity** (plan Free, `projectId: g45rwqx9`) es el CMS editorial activo en `main`, manteniendo el sitio público 100% estático en Astro + Cloudflare y compatibilidad de respaldo con Notion vía `CMS_SOURCE=notion`.
 
 ## Arquitectura
 
@@ -9,10 +9,10 @@ Editores (5–15, login con Google)
         │
         ▼
 Sanity Studio (`studio/`, alojado gratis en https://leadupn.sanity.studio)
-  • UI 100% en español (@sanity/locale-es-es)
+  • UI 100% en español (@sanity/locale-es-es) adaptada a móvil e iOS Safari
   • 7 colecciones + Singleton "Configuración del Sitio"
   • Guía interactiva por formato + bloques "LEGO"
-  • Vista previa en vivo: Escritorio / Celular (390px) / Tarjeta / Google y Redes
+  • Vista previa en vivo: Escritorio (1120px escalado + Abrir 100%) / Celular (390px) / Tarjeta / Redes
         │
         ├─ Al pulsar "Publicar" ──► Webhook → Cloudflare Deploy Hook (~1 min)
         └─ Todos los días 6:00 a.m. Lima ──► deploy-diario.yml (publica programadas)
@@ -21,7 +21,7 @@ Sanity Studio (`studio/`, alojado gratis en https://leadupn.sanity.studio)
 Astro SSG (`src/lib/sanity/` → `src/content.config.ts`)
   • Lee Sanity CDN en build (0 llamadas en visitas del público)
   • Imágenes optimizadas desde cdn.sanity.io (`auto=format`, 480/960/1600w)
-  • Tarjetas OG (`/og/novedades/<slug>.png`) con soporte para fotos de Sanity CDN
+  • Tarjetas OG (`/og/novedades/<slug>.png`) + `sitemap-index.xml` (`lastmod`) + `/llms.txt` y `/llms-full.txt`
 ```
 
 ## Variables de entorno

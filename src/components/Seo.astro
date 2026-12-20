@@ -16,6 +16,8 @@ export interface SeoProps {
 	tipo?: 'website' | 'article';
 	/** Nodos extra de schema.org (Noticia, Evento, migas…). */
 	jsonLd?: object[];
+	/** Propiedades adicionales para fusionar en el nodo Organization (ej. `member` en /equipo). */
+	orgExtra?: Record<string, unknown>;
 	publicado?: Date;
 	modificado?: Date;
 	noindex?: boolean;
@@ -25,7 +27,7 @@ interface Props extends SeoProps {
 	sitio: Sitio;
 }
 
-const { sitio, titulo, descripcion, imagen = OG_POR_DEFECTO, imagenAlt, tipo = 'website', jsonLd = [], publicado, modificado, noindex = false } =
+const { sitio, titulo, descripcion, imagen = OG_POR_DEFECTO, imagenAlt, tipo = 'website', jsonLd = [], orgExtra, publicado, modificado, noindex = false } =
 	Astro.props;
 
 const base = Astro.site?.toString() ?? 'https://leadupntrujillo.com';
@@ -37,7 +39,8 @@ const canonica = absoluta(ruta, base);
 const imagenAbs = absoluta(imagen, base);
 const esHome = ruta === '/';
 
-const ld = grafo(organizacion(sitio, base), ...(esHome ? [sitioWeb(NOMBRE, base, desc)] : []), ...jsonLd);
+const org = { ...organizacion(sitio, base), ...(orgExtra ?? {}) };
+const ld = grafo(org, ...(esHome ? [sitioWeb(NOMBRE, base, desc)] : []), ...jsonLd);
 ---
 
 <title>{tituloCompleto}</title>

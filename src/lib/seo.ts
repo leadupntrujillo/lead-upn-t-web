@@ -101,31 +101,61 @@ export function paginaLd(p: PaginaLdInput, base = SITIO_URL) {
 }
 
 export interface PersonaLdInput {
+	slug: string;
 	nombre: string;
 	cargo: string;
 	descripcion: string;
+	foto?: string | null;
 	redes: string[];
 }
 
-/** Lista estructurada de miembros públicos (solo datos ya publicados en /equipo). */
+/** Convierte un nombre en un slug limpio para anclas (`#axel-castro-aguilar`). */
+export function slugTexto(texto: string): string {
+	return texto
+		.normalize('NFD')
+		.replace(/[\u0300-\u036f]/g, '')
+		.toLowerCase()
+		.replace(/[^a-z0-9]+/g, '-')
+		.replace(/^-|-$/g, '');
+}
+
+/**
+ * Lista estructurada de miembros públicos (solo datos ya publicados en /equipo).
+ * Cada `Person` tiene `@id` y `url` con ancla, foto autorizada, `worksFor` + `memberOf`
+ * hacia LEAD UPN Trujillo y afiliación a UPN para reforzar el gráfico de entidades de Google.
+ */
 export function equipoLd(miembros: PersonaLdInput[], base = SITIO_URL) {
 	const org = { '@id': absoluta('/#organizacion', base) };
+	const upn = { '@type': 'CollegeOrUniversity', name: 'Universidad Privada del Norte', url: 'https://www.upn.edu.pe' };
 	return {
 		'@type': 'ItemList',
 		name: `Equipo de ${NOMBRE}`,
-		itemListElement: miembros.map((m, i) => ({
-			'@type': 'ListItem',
-			position: i + 1,
-			item: {
-				'@type': 'Person',
-				name: m.nombre,
-				...(m.cargo ? { jobTitle: m.cargo } : {}),
-				...(m.descripcion ? { description: m.descripcion } : {}),
-				...(m.redes.length ? { sameAs: m.redes } : {}),
-				worksFor: org,
-			},
-		})),
+		itemListElement: miembros.map((m, i) => {
+			const urlPersona = `${absoluta('/equipo', base)}#${m.slug}`;
+			return {
+				'@type': 'ListItem',
+				position: i + 1,
+				item: {
+					'@type': 'Person',
+					'@id': urlPersona,
+					url: urlPersona,
+					name: m.nombre,
+					...(m.cargo ? { jobTitle: m.cargo } : {}),
+					...(m.descripcion ? { description: m.descripcion } : {}),
+					...(m.foto ? { image: absoluta(m.foto, base) } : {}),
+					...(m.redes.length ? { sameAs: m.redes } : {}),
+					worksFor: org,
+					memberOf: org,
+					affiliation: upn,
+				},
+			};
+		}),
 	};
+}
+
+/** Referencias `@id` de miembros para enlazar `Organization.member` bidireccionalmente. */
+export function miembrosOrgLd(miembros: Pick<PersonaLdInput, 'slug'>[], base = SITIO_URL) {
+	return miembros.map((m) => ({ '@id': `${absoluta('/equipo', base)}#${m.slug}` }));
 }
 
 /** Rutas de navegación (BreadcrumbList). La última miga es la página actual. */

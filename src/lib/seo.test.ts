@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { absoluta, equipoLd, isoLima, jsonLdSeguro, migas, novedadLd, organizacion, paginaLd, recortar, type NovedadLdInput } from './seo';
+import { absoluta, equipoLd, isoLima, jsonLdSeguro, miembrosOrgLd, migas, novedadLd, organizacion, paginaLd, recortar, slugTexto, type NovedadLdInput } from './seo';
 
 const base: NovedadLdInput = {
 	titulo: 'LEAD TARS',
@@ -94,8 +94,19 @@ describe('seo', () => {
 			mainEntity: { '@id': 'https://leadupntrujillo.com/#organizacion' },
 		});
 
-		const lista = equipoLd([{ nombre: 'Ana', cargo: 'Directora', descripcion: 'Líder', redes: ['https://linkedin.com/in/ana'] }]);
+		const lista = equipoLd([
+			{ slug: slugTexto('Ana Pérez'), nombre: 'Ana Pérez', cargo: 'Directora', descripcion: 'Líder', foto: 'https://cdn.sanity.io/ana.jpg', redes: ['https://linkedin.com/in/ana'] },
+		]);
 		expect(lista['@type']).toBe('ItemList');
-		expect(lista.itemListElement[0].item).toMatchObject({ '@type': 'Person', name: 'Ana', jobTitle: 'Directora' });
+		expect(lista.itemListElement[0].item).toMatchObject({
+			'@type': 'Person',
+			'@id': 'https://leadupntrujillo.com/equipo#ana-perez',
+			url: 'https://leadupntrujillo.com/equipo#ana-perez',
+			name: 'Ana Pérez',
+			jobTitle: 'Directora',
+			image: 'https://cdn.sanity.io/ana.jpg',
+			memberOf: { '@id': 'https://leadupntrujillo.com/#organizacion' },
+		});
+		expect(miembrosOrgLd([{ slug: 'ana-perez' }])).toEqual([{ '@id': 'https://leadupntrujillo.com/equipo#ana-perez' }]);
 	});
 });

@@ -24,6 +24,8 @@ export default defineConfig({
 	vite: { build: { assetsInlineLimit: 0 } },
 	integrations: [
 		sitemap({
+			// Fecha de compilación como <lastmod> para que Google detecte actualizaciones automáticamente.
+			lastmod: new Date(),
 			// Ni la 404, ni la política (hasta validarla; quita 'privacidad' de aquí al publicarla), ni las redirecciones.
 			filter: (page) => !/\/(404|privacidad)$/.test(page.replace(/\/$/, '')) && !esRedireccion(page),
 		}),
