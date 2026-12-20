@@ -6,7 +6,7 @@ import Unete from '../../components/Unete.astro';
 import Layout from '../../layouts/Layout.astro';
 import { delPilar } from '../../lib/novedades';
 import { getEquipo, getNovedades, getPilares } from '../../lib/queries';
-import { migas } from '../../lib/seo';
+import { migas, paginaLd } from '../../lib/seo';
 
 export const getStaticPaths = (async () => {
 	const [pilares, novedades, equipo] = await Promise.all([getPilares(), getNovedades(), getEquipo()]);
@@ -28,6 +28,12 @@ const d = pilar.data;
 	titulo={d.nombre}
 	descripcion={d.descripcion || `Pilar ${d.nombre} de LEAD UPN Trujillo.`}
 	jsonLd={[
+		paginaLd({
+			tipo: 'CollectionPage',
+			nombre: `${d.nombre} | LEAD UPN Trujillo`,
+			descripcion: d.descripcion || `Pilar ${d.nombre} de LEAD UPN Trujillo.`,
+			ruta: `/pilares/${d.slug}`,
+		}),
 		migas([
 			{ nombre: 'Inicio', ruta: '/' },
 			{ nombre: 'Pilares', ruta: '/#pilares' },
@@ -62,9 +68,9 @@ const d = pilar.data;
 		{
 			novedades.length > 0 ? (
 				<ul class="grilla">
-					{novedades.map((n) => (
+					{novedades.map((n, i) => (
 						<li>
-							<NovedadCard entry={n} pilar={pilar} />
+							<NovedadCard entry={n} pilar={pilar} prioridad={i === 0} />
 						</li>
 					))}
 				</ul>

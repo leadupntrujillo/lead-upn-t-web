@@ -1,7 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import { getSitio } from '../lib/queries';
-import { migas } from '../lib/seo';
+import { migas, paginaLd } from '../lib/seo';
 
 // Íconos de trazo simple (24×24), los mismos del pie de página.
 const ICONOS: Record<string, string> = {
@@ -39,6 +39,12 @@ const canales = [
 	titulo="Contacto"
 	descripcion="Escríbenos o síguenos en redes: canales oficiales de LEAD UPN Trujillo."
 	jsonLd={[
+		paginaLd({
+			tipo: 'ContactPage',
+			nombre: 'Contacto | LEAD UPN Trujillo',
+			descripcion: 'Escríbenos o síguenos en redes: canales oficiales de LEAD UPN Trujillo.',
+			ruta: '/contacto',
+		}),
 		migas([
 			{ nombre: 'Inicio', ruta: '/' },
 			{ nombre: 'Contacto', ruta: '/contacto' },

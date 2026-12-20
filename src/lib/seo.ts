@@ -53,23 +53,78 @@ export function organizacion(o: OrgInput, base = SITIO_URL) {
 		name: o.nombre,
 		alternateName: 'LEAD UPN',
 		url: absoluta('/', base),
-		logo: absoluta(LOGO, base),
+		logo: { '@type': 'ImageObject', url: absoluta(LOGO, base), width: 512, height: 512 },
 		description: o.descripcion,
 		...(o.correo ? { email: o.correo } : {}),
 		sameAs: Object.values(o.redes).filter((u): u is string => Boolean(u)),
+		parentOrganization: { '@type': 'Organization', name: 'LEAD Americas' },
 		memberOf: { '@type': 'CollegeOrUniversity', name: 'Universidad Privada del Norte', url: 'https://www.upn.edu.pe' },
+		areaServed: { '@type': 'City', name: 'Trujillo' },
+		knowsAbout: ['Liderazgo estudiantil', 'Tecnología', 'Emprendimiento', 'Innovación', 'STEM'],
 		address: { '@type': 'PostalAddress', addressLocality: 'Trujillo', addressRegion: 'La Libertad', addressCountry: 'PE' },
 	};
 }
 
-export function sitioWeb(nombre: string, base = SITIO_URL) {
+export function sitioWeb(nombre: string, base = SITIO_URL, descripcion?: string) {
 	return {
 		'@type': 'WebSite',
 		'@id': absoluta('/#sitio', base),
 		name: nombre,
+		alternateName: 'LEAD UPN',
 		url: absoluta('/', base),
+		...(descripcion ? { description: descripcion } : {}),
 		inLanguage: 'es-PE',
 		publisher: { '@id': absoluta('/#organizacion', base) },
+	};
+}
+
+export interface PaginaLdInput {
+	tipo: 'AboutPage' | 'ContactPage' | 'CollectionPage';
+	nombre: string;
+	descripcion: string;
+	ruta: string;
+}
+
+/** Nodo WebPage especializado (AboutPage, ContactPage, CollectionPage) vinculado a la organización. */
+export function paginaLd(p: PaginaLdInput, base = SITIO_URL) {
+	const url = absoluta(p.ruta, base);
+	return {
+		'@type': p.tipo,
+		name: p.nombre,
+		description: p.descripcion,
+		url,
+		inLanguage: 'es-PE',
+		isPartOf: { '@id': absoluta('/#sitio', base) },
+		about: { '@id': absoluta('/#organizacion', base) },
+		...(p.tipo !== 'CollectionPage' ? { mainEntity: { '@id': absoluta('/#organizacion', base) } } : {}),
+	};
+}
+
+export interface PersonaLdInput {
+	nombre: string;
+	cargo: string;
+	descripcion: string;
+	redes: string[];
+}
+
+/** Lista estructurada de miembros públicos (solo datos ya publicados en /equipo). */
+export function equipoLd(miembros: PersonaLdInput[], base = SITIO_URL) {
+	const org = { '@id': absoluta('/#organizacion', base) };
+	return {
+		'@type': 'ItemList',
+		name: `Equipo de ${NOMBRE}`,
+		itemListElement: miembros.map((m, i) => ({
+			'@type': 'ListItem',
+			position: i + 1,
+			item: {
+				'@type': 'Person',
+				name: m.nombre,
+				...(m.cargo ? { jobTitle: m.cargo } : {}),
+				...(m.descripcion ? { description: m.descripcion } : {}),
+				...(m.redes.length ? { sameAs: m.redes } : {}),
+				worksFor: org,
+			},
+		})),
 	};
 }
 
@@ -102,6 +157,8 @@ export interface NovedadLdInput {
 	lugar: { nombre: string; direccion: string } | null;
 	boton: { texto: string; url: string } | null;
 	autor: string | null;
+	pilar?: string | null;
+	etiquetas?: string[];
 }
 
 const MODOS = {
@@ -151,6 +208,8 @@ export function novedadLd(n: NovedadLdInput, base = SITIO_URL) {
 		dateModified: n.actualizado.toISOString(),
 		author: n.autor ? { '@type': 'Person', name: n.autor } : org,
 		publisher: org,
+		...(n.pilar ? { articleSection: n.pilar } : {}),
+		...(n.etiquetas?.length ? { keywords: n.etiquetas.join(', ') } : {}),
 		inLanguage: 'es-PE',
 	};
 }

@@ -4,7 +4,7 @@ import NovedadCard from '../../components/NovedadCard.astro';
 import { FORMATOS_INFO } from '../../lib/cms/formatos';
 import { colorPilar } from '../../lib/pilares';
 import { getNovedades, getPilaresPorId } from '../../lib/queries';
-import { migas } from '../../lib/seo';
+import { migas, paginaLd } from '../../lib/seo';
 
 const novedades = await getNovedades();
 const pilares = await getPilaresPorId();
@@ -18,6 +18,12 @@ const formatosUsados = Object.entries(FORMATOS_INFO).filter(([id]) => novedades.
 	titulo="Novedades"
 	descripcion="Noticias, eventos, convocatorias y anuncios de LEAD UPN Trujillo."
 	jsonLd={[
+		paginaLd({
+			tipo: 'CollectionPage',
+			nombre: 'Novedades | LEAD UPN Trujillo',
+			descripcion: 'Noticias, eventos, convocatorias y anuncios de LEAD UPN Trujillo.',
+			ruta: '/novedades',
+		}),
 		migas([
 			{ nombre: 'Inicio', ruta: '/' },
 			{ nombre: 'Novedades', ruta: '/novedades' },
@@ -81,14 +87,14 @@ const formatosUsados = Object.entries(FORMATOS_INFO).filter(([id]) => novedades.
 		{
 			novedades.length > 0 ? (
 				<ul class="grilla">
-					{novedades.map((n) => (
+					{novedades.map((n, i) => (
 						<li
 							data-item
 							data-pilar={n.data.pilar ? pilares.get(n.data.pilar.id)?.data.slug : ''}
 							data-formato={n.data.formato}
 							data-etiquetas={n.data.etiquetas.join('|')}
 						>
-							<NovedadCard entry={n} pilar={n.data.pilar ? pilares.get(n.data.pilar.id) : undefined} />
+							<NovedadCard entry={n} pilar={n.data.pilar ? pilares.get(n.data.pilar.id) : undefined} prioridad={i === 0} />
 						</li>
 					))}
 				</ul>

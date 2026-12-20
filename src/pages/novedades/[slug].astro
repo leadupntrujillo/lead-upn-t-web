@@ -77,6 +77,8 @@ const estados = { publicado: null, 'en-revision': 'En revisión', borrador: 'Bor
 			lugar: d.lugar,
 			boton: d.boton,
 			autor: autor?.data.nombre ?? null,
+			pilar: pilar?.data.nombre ?? null,
+			etiquetas: d.etiquetas,
 		}),
 		migas([
 			{ nombre: 'Inicio', ruta: '/' },

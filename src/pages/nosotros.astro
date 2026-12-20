@@ -3,7 +3,7 @@ import ListaPilares from '../components/ListaPilares.astro';
 import Unete from '../components/Unete.astro';
 import Layout from '../layouts/Layout.astro';
 import { getPilares, getSitio } from '../lib/queries';
-import { migas } from '../lib/seo';
+import { migas, paginaLd } from '../lib/seo';
 
 const [sitio, pilares] = await Promise.all([getSitio(), getPilares()]);
 
@@ -28,6 +28,7 @@ const formas = [
 	titulo="Nosotros"
 	descripcion={sitio.mision || sitio.descripcion}
 	jsonLd={[
+		paginaLd({ tipo: 'AboutPage', nombre: 'Nosotros | LEAD UPN Trujillo', descripcion: sitio.mision || sitio.descripcion, ruta: '/nosotros' }),
 		migas([
 			{ nombre: 'Inicio', ruta: '/' },
 			{ nombre: 'Nosotros', ruta: '/nosotros' },

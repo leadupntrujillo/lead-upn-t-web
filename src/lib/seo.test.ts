@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { absoluta, isoLima, jsonLdSeguro, migas, novedadLd, organizacion, recortar, type NovedadLdInput } from './seo';
+import { absoluta, equipoLd, isoLima, jsonLdSeguro, migas, novedadLd, organizacion, paginaLd, recortar, type NovedadLdInput } from './seo';
 
 const base: NovedadLdInput = {
 	titulo: 'LEAD TARS',
@@ -79,5 +79,23 @@ describe('seo', () => {
 
 	it('un evento sin fecha cae en NewsArticle', () => {
 		expect(novedadLd({ ...base, formato: 'evento' })['@type']).toBe('NewsArticle');
+	});
+
+	it('incluye pilar y etiquetas en NewsArticle cuando existen', () => {
+		const ld = novedadLd({ ...base, pilar: 'LEAD Academia', etiquetas: ['STEM', 'Origami'] });
+		expect(ld).toMatchObject({ articleSection: 'LEAD Academia', keywords: 'STEM, Origami' });
+	});
+
+	it('genera nodos AboutPage, ContactPage y lista de equipo', () => {
+		const about = paginaLd({ tipo: 'AboutPage', nombre: 'Nosotros', descripcion: 'Sobre LEAD', ruta: '/nosotros' });
+		expect(about).toMatchObject({
+			'@type': 'AboutPage',
+			url: 'https://leadupntrujillo.com/nosotros',
+			mainEntity: { '@id': 'https://leadupntrujillo.com/#organizacion' },
+		});
+
+		const lista = equipoLd([{ nombre: 'Ana', cargo: 'Directora', descripcion: 'Líder', redes: ['https://linkedin.com/in/ana'] }]);
+		expect(lista['@type']).toBe('ItemList');
+		expect(lista.itemListElement[0].item).toMatchObject({ '@type': 'Person', name: 'Ana', jobTitle: 'Directora' });
 	});
 });

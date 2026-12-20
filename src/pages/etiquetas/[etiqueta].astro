@@ -37,9 +37,9 @@ const ruta = `/etiquetas/${slugEtiqueta(etiqueta)}`;
 	<div class="contenedor seccion">
 		<ul class="grilla">
 			{
-				novedades.map((n) => (
+				novedades.map((n, i) => (
 					<li>
-						<NovedadCard entry={n} pilar={n.data.pilar ? pilares.get(n.data.pilar.id) : undefined} />
+						<NovedadCard entry={n} pilar={n.data.pilar ? pilares.get(n.data.pilar.id) : undefined} prioridad={i === 0} />
 					</li>
 				))
 			}

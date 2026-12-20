@@ -3,7 +3,7 @@ import type { CollectionEntry } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 import { getEquipo, getPilares, getSitio } from '../lib/queries';
 import { colorPilar } from '../lib/pilares';
-import { migas } from '../lib/seo';
+import { equipoLd, migas, paginaLd } from '../lib/seo';
 
 /**
  * Equipo: solo miembros con "Mostrar en la web", agrupados por su primer pilar.
@@ -47,12 +47,29 @@ const ICONOS = {
 		'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10.5V17M8 7.5v.01M12 17v-3.6c0-1.7 1-2.9 2.5-2.9S17 11.7 17 13.4V17M12 10.5V17"/>',
 	web: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>',
 };
+const equipoEstructurado = equipo.map((m) => ({
+	nombre: m.data.nombre,
+	cargo: m.data.cargo,
+	descripcion: [m.data.rol, m.data.bio].filter(Boolean).join(' · '),
+	redes: [
+		url(m.data.instagram, 'https://www.instagram.com/'),
+		url(m.data.linkedin, 'https://www.linkedin.com/in/'),
+		m.data.web,
+	].filter((r): r is string => Boolean(r)),
+}));
 ---
 
 <Layout
 	titulo="Equipo"
 	descripcion="Las personas que hacen LEAD UPN Trujillo: coordinadores y líderes de cada pilar."
 	jsonLd={[
+		paginaLd({
+			tipo: 'CollectionPage',
+			nombre: 'Equipo | LEAD UPN Trujillo',
+			descripcion: 'Las personas que hacen LEAD UPN Trujillo: coordinadores y líderes de cada pilar.',
+			ruta: '/equipo',
+		}),
+		...(equipoEstructurado.length ? [equipoLd(equipoEstructurado)] : []),
 		migas([
 			{ nombre: 'Inicio', ruta: '/' },
 			{ nombre: 'Equipo', ruta: '/equipo' },

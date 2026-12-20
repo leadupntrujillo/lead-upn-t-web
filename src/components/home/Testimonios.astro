@@ -26,8 +26,8 @@ const quienEs = (t: (typeof testimonios)[number]) => [t.data.carrera, t.data.rol
 				const cita = d.frase || d.testimonio;
 				const contexto = d.frase && d.testimonio !== d.frase ? d.testimonio : null;
 				return (
-					<li class="slide" role="group" aria-roledescription="testimonio" aria-label={`${i + 1} de ${total}`}>
-						<figure class="slide__figura">
+					<li class="slide">
+						<figure class="slide__figura" aria-roledescription="testimonio" aria-label={`${i + 1} de ${total}`}>
 							{d.foto ? (
 								<img
 									class="polaroid slide__foto"

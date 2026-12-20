@@ -77,3 +77,6 @@ tutorial-video/
 # Sanity Studio (build local y caché)
 studio/dist/
 studio/.sanity/
+
+# Reportes locales de Lighthouse CI
+.lighthouseci/
