@@ -351,15 +351,22 @@ export function NovedadPreview({ document }: NovedadPreviewProps) {
 						</div>
 						<div
 							className="lead-preview__desktop-viewport"
-							style={{ width: desktopBoxW, height: desktopBoxH }}
+							style={{ position: 'relative', width: desktopBoxW, height: desktopBoxH }}
 						>
 							<iframe
 								title="Vista previa escritorio"
 								srcDoc={srcDoc}
 								sandbox="allow-popups allow-popups-to-escape-sandbox"
 								style={{
+									position: 'absolute',
+									top: 0,
+									left: 0,
 									width: DESKTOP_WIDTH,
+									minWidth: DESKTOP_WIDTH,
+									maxWidth: 'none',
 									height: desktopInnerH,
+									minHeight: desktopInnerH,
+									maxHeight: 'none',
 									border: 'none',
 									background: '#f6f5fb',
 									display: 'block',

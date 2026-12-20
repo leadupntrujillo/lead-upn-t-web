@@ -230,6 +230,7 @@ html {
 }
 
 .lead-preview__desktop-viewport {
+	position: relative;
 	overflow: hidden;
 	background: #f6f5fb;
 }
