@@ -109,15 +109,16 @@ const canales = [
 		padding: 0;
 		border-top: 2px solid var(--marino);
 	}
+	.canales li {
+		border-bottom: 1px solid var(--linea);
+	}
 	.canal {
 		display: grid;
 		grid-template-columns: 4rem 1fr auto;
 		gap: 1.5rem;
 		align-items: center;
-		padding: 1.75rem 0.75rem;
-		margin-inline: -0.75rem;
+		padding: 1.6rem 0.75rem;
 		border-radius: 0.75rem;
-		border-bottom: 1px solid var(--linea);
 		text-decoration: none;
 		transition: background-color var(--t-rapida) ease;
 	}
@@ -198,7 +199,6 @@ const canales = [
 			grid-template-columns: 3.25rem 1fr auto;
 			gap: 1rem;
 			padding: 1.25rem 0.5rem;
-			margin-inline: -0.5rem;
 		}
 		.canal__ico {
 			width: 3.25rem;

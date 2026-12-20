@@ -29,7 +29,6 @@
 	--lectura: 42rem;
 	--gutter: clamp(1rem, 4vw, 2rem);
 	--sombra: 0 1px 2px rgb(22 26 78 / 0.08), 0 12px 28px -14px rgb(22 26 78 / 0.3);
-	--sombra-hover: 0 4px 10px rgb(22 26 78 / 0.08), 0 22px 42px -18px rgb(22 26 78 / 0.38);
 
 	/* Curvas y tiempos de movimiento (interacciones sobrias, <300ms) */
 	--ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -38,16 +37,6 @@
 	--t-rapida: 140ms;
 	--t-media: 220ms;
 	--t-panel: 260ms;
-}
-
-/* Transiciones nativas entre páginas (0 KB de JS, compatibles con CSP estricta) */
-@view-transition {
-	navigation: auto;
-}
-::view-transition-old(root),
-::view-transition-new(root) {
-	animation-duration: 180ms;
-	animation-timing-function: var(--ease-out);
 }
 
 /* ---------- Base ---------- */
@@ -71,9 +60,6 @@ html::-webkit-scrollbar {
 }
 
 @media (prefers-reduced-motion: reduce) {
-	@view-transition {
-		navigation: none;
-	}
 	html {
 		scroll-behavior: auto;
 	}
@@ -241,16 +227,12 @@ button.pill:active {
 	transition:
 		transform var(--t-rapida) var(--ease-out),
 		filter var(--t-rapida) ease,
-		background-color var(--t-rapida) ease,
-		box-shadow var(--t-media) var(--ease-out);
+		background-color var(--t-rapida) ease;
 }
 @media (hover: hover) and (pointer: fine) {
 	.btn:hover {
 		filter: brightness(1.08);
 		transform: translateY(-1px);
-	}
-	.btn--primario:hover {
-		box-shadow: 0 10px 24px -10px rgb(214 41 122 / 0.65);
 	}
 	.btn--borde:hover {
 		background: rgb(255 255 255 / 0.1);
@@ -401,248 +383,108 @@ button.pill:active {
 	text-align: right;
 }
 
-/* ---------- Transición con máscara de colores LEAD (4 capítulos de la portada) ---------- */
-.capitulo {
+/* ---------- Transición con máscara de colores LEAD (4 secciones principales) ---------- */
+[data-seccion] {
 	position: relative;
-	overflow: clip;
-	isolation: isolate;
-	background: var(--cap-marco, var(--papel));
+	--mascara-lead: var(--degradado);
+}
+[data-seccion='learn'] {
+	--mascara-lead: linear-gradient(90deg, var(--coral), var(--magenta));
+}
+[data-seccion='explore'] {
+	--mascara-lead: linear-gradient(90deg, var(--magenta), var(--morado));
+}
+[data-seccion='aspire'] {
+	--mascara-lead: linear-gradient(90deg, var(--morado), var(--magenta) 52%, var(--coral));
+}
+[data-seccion='discover'] {
+	--mascara-lead: linear-gradient(90deg, var(--coral), var(--blanco) 50%, var(--morado-claro));
 }
 
-/* Cada capítulo conecta el fondo anterior con un aura cromática de marca */
-.capitulo--learn {
-	--cap-marco:
-		radial-gradient(65% 24rem at 18% 0%, rgb(240 96 106 / 0.48), transparent 68%),
-		radial-gradient(60% 24rem at 82% 0%, rgb(214 41 122 / 0.42), transparent 68%),
-		linear-gradient(180deg, var(--noche) 0%, var(--marino) 42%, var(--papel) 100%);
-	--cap-borde: linear-gradient(90deg, transparent 4%, var(--coral) 28%, var(--magenta) 72%, transparent 96%);
-	--cap-halo: rgb(240 96 106 / 0.22);
-}
-.capitulo--explore {
-	--cap-marco:
-		radial-gradient(65% 22rem at 22% 0%, rgb(214 41 122 / 0.34), transparent 68%),
-		radial-gradient(60% 22rem at 78% 0%, rgb(140 63 209 / 0.38), transparent 68%),
-		linear-gradient(180deg, var(--papel) 0%, var(--lavanda) 48%, var(--blanco) 100%);
-	--cap-borde: linear-gradient(90deg, transparent 4%, var(--magenta) 30%, var(--morado) 70%, transparent 96%);
-	--cap-halo: rgb(140 63 209 / 0.16);
-}
-.capitulo--aspire {
-	--cap-marco:
-		radial-gradient(65% 24rem at 20% 0%, rgb(140 63 209 / 0.48), transparent 68%),
-		radial-gradient(60% 24rem at 82% 0%, rgb(240 96 106 / 0.38), transparent 68%),
-		linear-gradient(180deg, var(--blanco) 0%, var(--lavanda) 35%, var(--marino) 100%);
-	--cap-borde: linear-gradient(90deg, transparent 4%, var(--morado) 28%, var(--magenta) 55%, var(--coral) 78%, transparent 96%);
-	--cap-halo: rgb(179 148 244 / 0.28);
-}
-.capitulo--discover {
-	--cap-marco:
-		radial-gradient(65% 22rem at 24% 0%, rgb(22 26 78 / 0.55), transparent 68%),
-		radial-gradient(60% 22rem at 80% 0%, rgb(240 96 106 / 0.45), transparent 68%),
-		linear-gradient(180deg, var(--papel) 0%, var(--marino) 52%, var(--marino) 100%);
-	--cap-borde: linear-gradient(90deg, transparent 4%, var(--coral) 25%, var(--blanco) 50%, var(--morado-claro) 75%, transparent 96%);
-	--cap-halo: rgb(255 255 255 / 0.24);
-}
-
-.capitulo > section {
-	position: relative;
-	overflow: clip;
-	isolation: isolate;
-	transform-origin: center top;
-}
-
-/* Halo y filete luminoso en la corona superior del capítulo */
-.capitulo > section::before {
+/* Costura superior de transición en colores de marca (solo transform GPU) */
+[data-seccion]::before {
 	content: '';
 	position: absolute;
 	inset: 0 0 auto 0;
-	height: clamp(5rem, 12vw, 9rem);
+	height: 4px;
 	z-index: 2;
-	background: radial-gradient(72% 100% at 50% 0%, var(--cap-halo), transparent 72%);
+	background: var(--mascara-lead);
+	transform-origin: left center;
 	pointer-events: none;
 }
-.capitulo > section::after {
+
+/* Barrido de máscara sobre la palabra clave (.caja) y trazo de la .kicker */
+[data-seccion] .caja {
+	position: relative;
+	overflow: clip;
+}
+[data-seccion] .caja::after {
 	content: '';
 	position: absolute;
-	inset: 0 0 auto 0;
-	height: 2px;
-	z-index: 3;
-	background: var(--cap-borde);
+	inset: -2px;
+	background: var(--mascara-lead);
+	transform: translateX(-105%);
 	pointer-events: none;
 }
-
-/* Desenmascarado 1:1 ligado al scroll (compositor GPU, sin JS en scroll) */
-@supports (animation-timeline: view()) {
-	@media (prefers-reduced-motion: no-preference) {
-		.capitulo > section {
-			animation-name: capitulo-mascara;
-			animation-duration: 1ms;
-			animation-timing-function: linear;
-			animation-fill-mode: both;
-			animation-timeline: view();
-			animation-range: entry 0% entry 52%;
-		}
-		.capitulo > section::before {
-			animation-name: capitulo-halo;
-			animation-duration: 1ms;
-			animation-timing-function: linear;
-			animation-fill-mode: both;
-			animation-timeline: view();
-			animation-range: entry 0% entry 60%;
-		}
-		.capitulo > section::after {
-			animation-name: capitulo-linea;
-			animation-duration: 1ms;
-			animation-timing-function: linear;
-			animation-fill-mode: both;
-			animation-timeline: view();
-			animation-range: entry 0% entry 55%;
-		}
-	}
+[data-seccion] .kicker::before {
+	transform-origin: left center;
 }
 
-@keyframes capitulo-mascara {
-	0% {
-		clip-path: inset(
-			clamp(0.5rem, 1.5vw, 1.25rem) clamp(0.625rem, 3.6vw, 3rem) 0 clamp(0.625rem, 3.6vw, 3rem) round
-				clamp(1.25rem, 3vw, 2.5rem) clamp(1.25rem, 3vw, 2.5rem) 0 0
-		);
-		transform: scale(0.975);
-	}
-	100% {
-		clip-path: inset(0 0 0 0 round 0.01px 0.01px 0 0);
-		transform: scale(1);
-	}
-}
-
-@keyframes capitulo-halo {
-	0% {
-		opacity: 1;
-	}
-	100% {
-		opacity: 0.18;
-	}
-}
-
-@keyframes capitulo-linea {
-	0% {
-		opacity: 0.95;
-		transform: scaleX(0.35);
-	}
-	70% {
-		opacity: 0.85;
-		transform: scaleX(1);
-	}
-	100% {
-		opacity: 0.35;
-		transform: scaleX(1);
-	}
-}
-
-/* Respaldo suave para navegadores sin animation-timeline: view() */
-@supports not (animation-timeline: view()) {
-	@media (prefers-reduced-motion: no-preference) {
-		.capitulo[data-cap-estado='espera'] > section {
-			clip-path: inset(
-				clamp(0.5rem, 1.5vw, 1.25rem) clamp(0.625rem, 3.6vw, 3rem) 0 clamp(0.625rem, 3.6vw, 3rem) round
-					clamp(1.25rem, 3vw, 2.5rem) clamp(1.25rem, 3vw, 2.5rem) 0 0
-			);
-			transform: scale(0.975);
-		}
-		.capitulo[data-cap-estado='visible'] > section {
-			clip-path: inset(0 0 0 0 round 0.01px 0.01px 0 0);
-			transform: scale(1);
-			transition:
-				clip-path 620ms var(--ease-out),
-				transform 620ms var(--ease-out);
-		}
-	}
-}
-
-/* Coreografía editorial interna: kicker → titular con máscara de línea base → apoyo */
 @media (prefers-reduced-motion: no-preference) {
-	.capitulo .kicker::before {
-		transform-origin: left center;
-	}
-	.capitulo h2.titulo {
-		padding-bottom: 0.08em;
-		margin-bottom: -0.08em;
-	}
-
-	.capitulo[data-cap-estado='espera'] .kicker,
-	.capitulo[data-cap-estado='espera'] h2.titulo,
-	.capitulo[data-cap-estado='espera'] .seccion__enlace,
-	.capitulo[data-cap-estado='espera'] .pilares-sec__texto,
-	.capitulo[data-cap-estado='espera'] .unete__texto > p:last-child,
-	.capitulo[data-cap-estado='espera'] .unete__boton {
-		opacity: 0;
-	}
-	.capitulo[data-cap-estado='espera'] .kicker::before {
+	[data-sec-estado='espera']::before,
+	[data-sec-estado='espera'] .kicker::before {
 		transform: scaleX(0);
 	}
-	.capitulo[data-cap-estado='espera'] h2.titulo {
-		clip-path: inset(0 0 100% 0);
+	[data-sec-estado='espera'] h2.titulo {
+		transform: translateY(8px);
+	}
+	[data-sec-estado='espera'] .caja::after {
+		transform: translateX(0%);
 	}
 
-	.capitulo[data-cap-estado='visible'] .kicker {
-		animation: cap-fade 320ms ease backwards;
+	[data-sec-estado='activa']::before {
+		animation: sec-borde 520ms var(--ease-out) both;
 	}
-	.capitulo[data-cap-estado='visible'] .kicker::before {
-		animation: cap-kicker-barra 480ms var(--ease-out) backwards;
+	[data-sec-estado='activa'] .kicker::before {
+		animation: sec-borde 420ms var(--ease-out) both;
 	}
-	.capitulo[data-cap-estado='visible'] h2.titulo {
-		animation: cap-titulo 560ms var(--ease-out) 45ms backwards;
+	[data-sec-estado='activa'] h2.titulo {
+		animation: sec-titulo 380ms var(--ease-out) both;
 	}
-	.capitulo[data-cap-estado='visible'] .seccion__enlace,
-	.capitulo[data-cap-estado='visible'] .pilares-sec__texto,
-	.capitulo[data-cap-estado='visible'] .unete__texto > p:last-child,
-	.capitulo[data-cap-estado='visible'] .unete__boton {
-		animation: cap-apoyo 440ms var(--ease-out) 115ms backwards;
+	[data-sec-estado='activa'] .caja::after {
+		animation: sec-caja-mascara 540ms var(--ease-in-out) 60ms both;
 	}
 }
 
-@keyframes cap-fade {
-	from {
-		opacity: 0;
-	}
-}
-
-@keyframes cap-kicker-barra {
+@keyframes sec-borde {
 	from {
 		transform: scaleX(0);
-	}
-}
-
-@keyframes cap-titulo {
-	from {
-		clip-path: inset(0 0 100% 0);
-		transform: translateY(14px);
-		opacity: 0.01;
 	}
 	to {
-		clip-path: inset(0 0 0 0);
-		transform: none;
-		opacity: 1;
+		transform: scaleX(1);
 	}
 }
 
-@keyframes cap-apoyo {
+@keyframes sec-titulo {
 	from {
-		opacity: 0;
-		transform: translateY(10px);
+		transform: translateY(8px);
+	}
+	to {
+		transform: none;
+	}
+}
+
+@keyframes sec-caja-mascara {
+	from {
+		transform: translateX(0%);
+	}
+	to {
+		transform: translateX(104%);
 	}
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.capitulo > section {
-		animation: none !important;
-		clip-path: none !important;
-		transform: none !important;
-	}
-	.capitulo > section::before {
-		opacity: 0.18;
-	}
-	.capitulo > section::after {
-		opacity: 0.45;
-		transform: none;
+	[data-seccion] .caja::after {
+		display: none;
 	}
 }

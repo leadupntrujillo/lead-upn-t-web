@@ -87,16 +87,11 @@ const aviso = d.estado === 'borrador' ? 'Borrador' : d.estado === 'en-revision' 
 		box-shadow:
 			0 1px 2px rgb(22 26 78 / 0.08),
 			0 24px 48px -24px rgb(22 26 78 / 0.35);
-		transition:
-			transform var(--t-media) var(--ease-out),
-			box-shadow var(--t-media) var(--ease-out);
+		transition: transform var(--t-media) var(--ease-out);
 	}
 	@media (hover: hover) and (pointer: fine) {
 		.principal:hover {
 			transform: translateY(-4px);
-			box-shadow:
-				0 4px 10px rgb(22 26 78 / 0.08),
-				0 30px 56px -22px rgb(22 26 78 / 0.42);
 		}
 		.principal:hover .principal__foto {
 			transform: rotate(-1deg) scale(1.02);

@@ -233,14 +233,11 @@ const ICONOS = {
 		box-shadow: 0 18px 36px -18px rgb(22 26 78 / 0.5);
 		transform: rotate(var(--giro, -2deg));
 		overflow: hidden;
-		transition:
-			transform var(--t-panel) var(--ease-out),
-			box-shadow var(--t-panel) var(--ease-out);
+		transition: transform var(--t-panel) var(--ease-out);
 	}
 	@media (hover: hover) and (pointer: fine) {
 		.miembro:hover .miembro__marco {
 			transform: rotate(0deg) scale(1.02);
-			box-shadow: 0 24px 44px -18px rgb(22 26 78 / 0.55);
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {

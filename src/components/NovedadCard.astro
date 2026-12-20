@@ -113,14 +113,11 @@ const sinImagenConvocatoria = f === 'convocatoria' && !(d.imagen ?? d.galeria[0]
 		border-radius: 1.25rem;
 		overflow: hidden;
 		box-shadow: var(--sombra);
-		transition:
-			transform var(--t-media) var(--ease-out),
-			box-shadow var(--t-media) var(--ease-out);
+		transition: transform var(--t-media) var(--ease-out);
 	}
 	@media (hover: hover) and (pointer: fine) {
 		.tarjeta:hover {
 			transform: translateY(-4px);
-			box-shadow: var(--sombra-hover);
 		}
 		.tarjeta:hover .tarjeta__marco :global(img.cover) {
 			transform: scale(1.03);

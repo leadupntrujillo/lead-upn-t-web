@@ -185,8 +185,7 @@ const iniciales = (nombre: string) => {
 	</section>
 
 	<!-- 01 · Learn: novedades -->
-	<div class="capitulo capitulo--learn" data-capitulo="learn">
-		<section class="seccion novedades" aria-labelledby="t-novedades">
+	<section class="seccion novedades" aria-labelledby="t-novedades" data-seccion="learn">
 		<div class="contenedor novedades__grid">
 			<div class="cabeza">
 				<div class="cabeza__titulos">
@@ -232,8 +231,7 @@ const iniciales = (nombre: string) => {
 				Ver todas
 			</a>
 		</div>
-		</section>
-	</div>
+	</section>
 
 	<!-- Más fechas (cuando hay dos o más próximas) -->
 	{otrasFechas.length > 0 && (
@@ -283,80 +281,77 @@ const iniciales = (nombre: string) => {
 	)}
 
 	<!-- 02 · Explore: pilares -->
-	<div class="capitulo capitulo--explore" data-capitulo="explore">
-		<section
-			id="pilares"
-			class="seccion pilares-sec"
-			aria-labelledby="t-pilares"
-		>
-			<div class="contenedor pilares-sec__grid">
-				<div class="pilares-sec__intro">
-					<p class="kicker">02 · Explore</p>
-					<h2 id="t-pilares" class="cabeza__titulo titulo">
-						{cuantosPilares}{" "}
-						<span class="junto">
-							<span class="caja caja--marino">pilares</span>
-							<span class="solo-escritorio">, un</span>
-						</span>
-						<span class="solo-escritorio"> mismo despegue</span>
-					</h2>
-					<p class="pilares-sec__texto solo-escritorio">
-						Cada pilar es un equipo con su propia misión. Entra al que
-						te mueva: ahí están su gente y sus actividades.
-					</p>
-				</div>
-				<div class="pilares-sec__lista">
-					<ListaPilares {pilares} />
-				</div>
+	<section
+		id="pilares"
+		class="seccion pilares-sec"
+		aria-labelledby="t-pilares"
+		data-seccion="explore"
+	>
+		<div class="contenedor pilares-sec__grid">
+			<div class="pilares-sec__intro">
+				<p class="kicker">02 · Explore</p>
+				<h2 id="t-pilares" class="cabeza__titulo titulo">
+					{cuantosPilares}{" "}
+					<span class="junto">
+						<span class="caja caja--marino">pilares</span>
+						<span class="solo-escritorio">, un</span>
+					</span>
+					<span class="solo-escritorio"> mismo despegue</span>
+				</h2>
+				<p class="pilares-sec__texto solo-escritorio">
+					Cada pilar es un equipo con su propia misión. Entra al que
+					te mueva: ahí están su gente y sus actividades.
+				</p>
 			</div>
-		</section>
-	</div>
+			<div class="pilares-sec__lista">
+				<ListaPilares {pilares} />
+			</div>
+		</div>
+	</section>
 
 	<!-- 03 · Aspire: comunidad (cifras + testimonio) -->
 	{(cifras.length > 0 || testimonios.length > 0) && (
-		<div class="capitulo capitulo--aspire" data-capitulo="aspire">
-			<section class="seccion aspire" aria-labelledby="t-comunidad">
-				<p class="aspire__fondo titulo" aria-hidden="true">
-					Aspire
-				</p>
-				<div class="contenedor aspire__grid">
-					<div class="cabeza__titulos">
-						<p class="kicker">03 · Aspire</p>
-						<h2 id="t-comunidad" class="cabeza__titulo titulo">
-							Una familia que <span class="caja">crece</span>
-						</h2>
-					</div>
-
-					{cifras.length > 0 && (
-						<ul class="cifras">
-							{cifras.map((c, i) => (
-								<li style={`--i:${i}`}>
-									<span
-										class="cifras__valor titulo"
-										data-cuenta={c.data.valor}
-										data-prefijo={c.data.prefijo}
-										data-sufijo={c.data.sufijo}
-									>
-										{numero(c)}
-									</span>
-									<span class="cifras__nombre">
-										{c.data.nombre}
-									</span>
-									{c.data.descripcion &&
-										c.data.descripcion !== c.data.nombre && (
-											<span class="cifras__desc">
-												{c.data.descripcion}
-											</span>
-										)}
-								</li>
-							))}
-						</ul>
-					)}
-
-					{testimonios.length > 0 && <Testimonios {testimonios} />}
+		<section class="seccion aspire" aria-labelledby="t-comunidad" data-seccion="aspire">
+			<p class="aspire__fondo titulo" aria-hidden="true">
+				Aspire
+			</p>
+			<div class="contenedor aspire__grid">
+				<div class="cabeza__titulos">
+					<p class="kicker">03 · Aspire</p>
+					<h2 id="t-comunidad" class="cabeza__titulo titulo">
+						Una familia que <span class="caja">crece</span>
+					</h2>
 				</div>
-			</section>
-		</div>
+
+				{cifras.length > 0 && (
+					<ul class="cifras">
+						{cifras.map((c, i) => (
+							<li style={`--i:${i}`}>
+								<span
+									class="cifras__valor titulo"
+									data-cuenta={c.data.valor}
+									data-prefijo={c.data.prefijo}
+									data-sufijo={c.data.sufijo}
+								>
+									{numero(c)}
+								</span>
+								<span class="cifras__nombre">
+									{c.data.nombre}
+								</span>
+								{c.data.descripcion &&
+									c.data.descripcion !== c.data.nombre && (
+										<span class="cifras__desc">
+											{c.data.descripcion}
+										</span>
+									)}
+							</li>
+						))}
+					</ul>
+				)}
+
+				{testimonios.length > 0 && <Testimonios {testimonios} />}
+			</div>
+		</section>
 	)}
 
 	<!-- Aliados -->
@@ -429,35 +424,32 @@ const iniciales = (nombre: string) => {
 	)}
 
 	<!-- 04 · Discover: súmate -->
-	<div class="capitulo capitulo--discover" data-capitulo="discover">
-		<Unete kicker="04 · Discover" />
-	</div>
+	<Unete kicker="04 · Discover" seccion="discover" />
 </Layout>
 
 <script>
-	// Coreografía editorial de los 4 capítulos (Learn, Explore, Aspire, Discover)
-	// y respaldo para navegadores sin CSS animation-timeline: view().
-	const capitulos = document.querySelectorAll<HTMLElement>("[data-capitulo]");
-	const motionReducido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+	// Transición con máscara de colores LEAD en las 4 secciones principales
+	// (solo costuras y titular en GPU: cero costo de scroll y cero texto bloqueado).
+	const secciones = document.querySelectorAll<HTMLElement>("[data-seccion]");
+	const sinAnima = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-	if (capitulos.length && !motionReducido && "IntersectionObserver" in window) {
-		const obsCap = new IntersectionObserver(
+	if (secciones.length && !sinAnima && "IntersectionObserver" in window) {
+		const obsSec = new IntersectionObserver(
 			(entradas) => {
 				for (const e of entradas) {
 					if (!e.isIntersecting) continue;
-					const cap = e.target as HTMLElement;
-					obsCap.unobserve(cap);
-					cap.dataset.capEstado = "visible";
+					const sec = e.target as HTMLElement;
+					obsSec.unobserve(sec);
+					sec.dataset.secEstado = "activa";
 				}
 			},
-			{ threshold: 0.08, rootMargin: "0px 0px -8% 0px" },
+			{ threshold: 0.04, rootMargin: "0px 0px -4% 0px" },
 		);
 
-		for (const cap of capitulos) {
-			const rect = cap.getBoundingClientRect();
-			if (rect.top >= window.innerHeight * 0.92) {
-				cap.dataset.capEstado = "espera";
-				obsCap.observe(cap);
+		for (const sec of secciones) {
+			if (sec.getBoundingClientRect().top > window.innerHeight * 0.96) {
+				sec.dataset.secEstado = "espera";
+				obsSec.observe(sec);
 			}
 		}
 	}
@@ -644,7 +636,6 @@ const iniciales = (nombre: string) => {
 		text-decoration: none;
 		transition:
 			background-color var(--t-media) ease,
-			box-shadow var(--t-media) ease,
 			transform var(--t-rapida) var(--ease-out);
 	}
 	@media (hover: hover) and (pointer: fine) {
@@ -789,7 +780,6 @@ const iniciales = (nombre: string) => {
 
 	/* ---------- 01 · Learn ---------- */
 	.novedades {
-		background: var(--papel);
 		padding-block: 6rem 5.5rem;
 	}
 	.novedades__grid {
@@ -828,14 +818,11 @@ const iniciales = (nombre: string) => {
 		border-radius: 1rem;
 		box-shadow: var(--sombra);
 		text-decoration: none;
-		transition:
-			transform var(--t-media) var(--ease-out),
-			box-shadow var(--t-media) var(--ease-out);
+		transition: transform var(--t-media) var(--ease-out);
 	}
 	@media (hover: hover) and (pointer: fine) {
 		.fecha:hover {
 			transform: translateY(-2px);
-			box-shadow: var(--sombra-hover);
 		}
 		.fecha:hover .fecha__titulo {
 			color: var(--magenta);
@@ -1167,7 +1154,6 @@ const iniciales = (nombre: string) => {
 		a.aliado::before {
 			transition:
 				transform var(--t-panel) var(--ease-out),
-				box-shadow var(--t-panel) ease,
 				filter var(--t-panel) ease,
 				opacity var(--t-panel) ease;
 		}
@@ -1175,7 +1161,6 @@ const iniciales = (nombre: string) => {
 	@media (hover: hover) and (pointer: fine) {
 		a.aliado:hover {
 			transform: translateY(-6px);
-			box-shadow: 0 2px 4px rgb(22 26 78 / 0.08), 0 22px 36px -16px rgb(214 41 122 / 0.45);
 		}
 		a.aliado:hover::before {
 			opacity: 1;
