@@ -28,6 +28,33 @@ html {
 	-webkit-touch-callout: none;
 }
 
+/* ---------- Simplificación editorial del menú de Sanity (para editores) ---------- */
+
+/* Oculta enlaces técnicos de administración (/manage/project/) e invitación en todos los menús */
+a[href*='/manage/project/'] {
+	display: none !important;
+}
+
+/* Oculta la tarjeta completa de "Gestionar proyecto / Free trial" dentro del cajón "Abrir menú" (☰) */
+[data-ui='Card']:has(> ul > li > a[href*='/manage/project/']) {
+	display: none !important;
+}
+
+/* Oculta el botón del rayo "30 days left in trial" tanto en barra superior como en móvil */
+button:has(svg[data-sanity-icon='bolt']) {
+	display: none !important;
+}
+
+/* Como solo existe un workspace, desactiva el desplegable "LEAD UPN Trujillo ⌄" que solo abría "Gestionar proyecto" */
+#workspace-menu {
+	pointer-events: none;
+	cursor: default;
+}
+
+#workspace-menu svg[data-sanity-icon='chevron-down'] {
+	display: none !important;
+}
+
 /* ---------- Cabecera LEAD responsive ---------- */
 
 .lead-navbar__bar {
