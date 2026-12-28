@@ -96,6 +96,7 @@ describe('seo', () => {
 
 		const lista = equipoLd([
 			{ slug: slugTexto('Ana Pérez'), nombre: 'Ana Pérez', cargo: 'Directora', descripcion: 'Líder', foto: 'https://cdn.sanity.io/ana.jpg', redes: ['https://linkedin.com/in/ana'] },
+			{ slug: slugTexto('María Ruiz'), nombre: 'María Ruiz', cargo: 'Expresidenta', descripcion: 'Fundadora', foto: null, redes: [], legado: true },
 		]);
 		expect(lista['@type']).toBe('ItemList');
 		expect(lista.itemListElement[0].item).toMatchObject({
@@ -107,6 +108,13 @@ describe('seo', () => {
 			image: 'https://cdn.sanity.io/ana.jpg',
 			memberOf: { '@id': 'https://leadupntrujillo.com/#organizacion' },
 		});
+		expect(lista.itemListElement[1].item).toMatchObject({
+			'@type': 'Person',
+			'@id': 'https://leadupntrujillo.com/equipo#maria-ruiz',
+			jobTitle: 'Expresidenta',
+			alumniOf: { '@id': 'https://leadupntrujillo.com/#organizacion' },
+		});
+		expect(lista.itemListElement[1].item).not.toHaveProperty('worksFor');
 		expect(miembrosOrgLd([{ slug: 'ana-perez' }])).toEqual([{ '@id': 'https://leadupntrujillo.com/equipo#ana-perez' }]);
 	});
 });

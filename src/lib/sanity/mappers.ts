@@ -270,6 +270,8 @@ export function mapSanityMiembro(
 			web: safeWebUrl(doc.web),
 			pilares,
 			mostrar: doc.mostrarEnWeb === true,
+			esLegado: doc.esLegado === true,
+			periodo: doc.periodo?.trim() ?? '',
 			orden: typeof doc.orden === 'number' ? doc.orden : NO_ORDER,
 		},
 	};

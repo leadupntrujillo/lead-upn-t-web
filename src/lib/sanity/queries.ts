@@ -103,6 +103,8 @@ export interface SanityMiembroRaw {
 	web?: string | null;
 	pilarIds?: string[] | null;
 	mostrarEnWeb?: boolean | null;
+	esLegado?: boolean | null;
+	periodo?: string | null;
 	orden?: number | null;
 }
 
@@ -254,6 +256,8 @@ export const QUERIES = {
 		web,
 		"pilarIds": pilares[]->_id,
 		mostrarEnWeb,
+		esLegado,
+		periodo,
 		orden
 	}`,
 

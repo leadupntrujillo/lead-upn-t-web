@@ -109,6 +109,8 @@ export const miembroSchema = z.object({
 	web: z.string().nullable(),
 	pilares: z.array(z.string()),
 	mostrar: z.boolean(),
+	esLegado: z.boolean().default(false),
+	periodo: z.string().default(''),
 	orden: z.number(),
 });
 export type MiembroData = z.input<typeof miembroSchema>;

@@ -45,6 +45,8 @@ export const GET: APIRoute = async ({ site }) => {
 				instagram: m.data.instagram,
 				linkedin: m.data.linkedin,
 				web: m.data.web,
+				esLegado: m.data.esLegado,
+				periodo: m.data.periodo,
 			})),
 			cifras: cifras.map((c) => ({
 				nombre: c.data.nombre,

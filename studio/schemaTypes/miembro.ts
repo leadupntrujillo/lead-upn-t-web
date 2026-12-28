@@ -67,6 +67,21 @@ export const miembroType = defineType({
 			initialValue: true,
 		}),
 		defineField({
+			name: 'esLegado',
+			title: '🏛️ ¿Es exdirectiva / legado?',
+			type: 'boolean',
+			description:
+				'Actívalo para expresidentas, exvicepresidentas, ex-chiefs o fundadoras. Aparecerán en la sección Legado de /equipo.',
+			initialValue: false,
+		}),
+		defineField({
+			name: 'periodo',
+			title: 'Gestión / Periodo',
+			type: 'string',
+			hidden: ({ document }) => document?.esLegado !== true,
+			description: 'Opcional. Ej. Gestión 2024–2025 o Fundadora.',
+		}),
+		defineField({
 			name: 'orden',
 			title: 'Orden',
 			type: 'number',
@@ -103,13 +118,15 @@ export const miembroType = defineType({
 			title: 'nombre',
 			cargo: 'cargo',
 			mostrar: 'mostrarEnWeb',
+			esLegado: 'esLegado',
 			autoriza: 'autorizaUsoImagen',
 			media: 'foto',
 		},
-		prepare({ title, cargo, mostrar, autoriza, media }) {
+		prepare({ title, cargo, mostrar, esLegado, autoriza, media }) {
+			const estado = !mostrar ? '✍️ Solo autor' : esLegado ? '🏛️ Legado' : '👁️ En /equipo';
 			return {
 				title: title || 'Miembro sin nombre',
-				subtitle: `${cargo || 'Sin cargo'} · ${mostrar ? '👁️ En /equipo' : '✍️ Solo autor'}`,
+				subtitle: `${cargo || 'Sin cargo'} · ${estado}`,
 				media: autoriza ? media : undefined,
 			};
 		},

@@ -107,6 +107,7 @@ export interface PersonaLdInput {
 	descripcion: string;
 	foto?: string | null;
 	redes: string[];
+	legado?: boolean;
 }
 
 /** Convierte un nombre en un slug limpio para anclas (`#axel-castro-aguilar`). */
@@ -144,8 +145,7 @@ export function equipoLd(miembros: PersonaLdInput[], base = SITIO_URL) {
 					...(m.descripcion ? { description: m.descripcion } : {}),
 					...(m.foto ? { image: absoluta(m.foto, base) } : {}),
 					...(m.redes.length ? { sameAs: m.redes } : {}),
-					worksFor: org,
-					memberOf: org,
+					...(m.legado ? { alumniOf: org } : { worksFor: org, memberOf: org }),
 					affiliation: upn,
 				},
 			};

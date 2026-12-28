@@ -91,6 +91,8 @@ export interface LlmsMiembro {
 	instagram: string | null;
 	linkedin: string | null;
 	web: string | null;
+	esLegado?: boolean;
+	periodo?: string;
 }
 
 export interface LlmsCifra {
@@ -250,10 +252,22 @@ export function generarLlmsFullTxt(data: LlmsInput, base = SITIO_URL): string {
 		lineas.push('', '## Nuestra historia', '', historiaMd);
 	}
 
-	if (data.equipo.length > 0) {
+	const activos = data.equipo.filter((m) => !m.esLegado);
+	const legado = data.equipo.filter((m) => m.esLegado);
+
+	if (activos.length > 0) {
 		lineas.push('', '## Equipo público', '');
-		for (const m of data.equipo) {
+		for (const m of activos) {
 			const detalles = [m.cargo, m.rol, m.pilares.length ? `Pilares: ${m.pilares.join(', ')}` : ''].filter(Boolean).join(' · ');
+			const bio = m.bio ? ` — ${m.bio}` : '';
+			lineas.push(`- **${m.nombre}**${detalles ? ` (${detalles})` : ''}${bio}`);
+		}
+	}
+
+	if (legado.length > 0) {
+		lineas.push('', '## Exdirectiva y legado', '');
+		for (const m of legado) {
+			const detalles = [m.cargo, m.periodo, m.rol].filter(Boolean).join(' · ');
 			const bio = m.bio ? ` — ${m.bio}` : '';
 			lineas.push(`- **${m.nombre}**${detalles ? ` (${detalles})` : ''}${bio}`);
 		}

@@ -45,6 +45,18 @@ const muestra: LlmsInput = {
 			linkedin: 'https://www.linkedin.com/in/axel/',
 			web: null,
 		},
+		{
+			nombre: 'Valeria Paredes',
+			cargo: 'Expresidenta',
+			rol: null,
+			bio: 'Impulsó los primeros proyectos de LEAD en Trujillo.',
+			pilares: [],
+			instagram: null,
+			linkedin: 'https://www.linkedin.com/in/valeria/',
+			web: null,
+			esLegado: true,
+			periodo: '2024–2025',
+		},
 	],
 	cifras: [{ nombre: 'miembros', valor: 120, prefijo: '+', sufijo: '', descripcion: 'Estudiantes activos' }],
 	aliados: [{ nombre: 'UPN', tipo: 'Universidad', descripcion: 'Sede Trujillo', sitioWeb: 'https://www.upn.edu.pe' }],
@@ -85,6 +97,8 @@ describe('llms', () => {
 		expect(txt).toContain('[LEAD Americas](https://leadamericas.org)');
 		expect(txt).toContain('## Equipo público');
 		expect(txt).toContain('**Axel Castro**');
+		expect(txt).toContain('## Exdirectiva y legado');
+		expect(txt).toContain('**Valeria Paredes** (Expresidenta · 2024–2025)');
 		expect(txt).toContain('## Testimonios de la comunidad');
 		expect(txt).toContain('### AgroTech Challenge 2026');
 		expect(txt).toContain('2026-06-20T18:00:00-05:00');
