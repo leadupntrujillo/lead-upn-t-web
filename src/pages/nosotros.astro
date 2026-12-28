@@ -45,8 +45,8 @@ const formas = [
 				<p class="cabeza__texto">{sitio.descripcion}</p>
 				<ol class="siglas" aria-label="Qué significa LEAD">
 					{
-						lema.map((palabra) => (
-							<li>
+						lema.map((palabra, i) => (
+							<li style={`--i:${i}`}>
 								<strong>{palabra[0]}</strong>{palabra.slice(1)}
 							</li>
 						))
@@ -60,7 +60,11 @@ const formas = [
 		bloques.length > 0 && (
 			<section class="contenedor proposito" aria-label="Misión y visión">
 				{bloques.map((b, i) => (
-					<article class:list={['proposito__bloque', `proposito__bloque--${b.id}`]} aria-labelledby={`t-${b.id}`}>
+					<article
+						class:list={['proposito__bloque', `proposito__bloque--${b.id}`]}
+						style={`--i:${i}`}
+						aria-labelledby={`t-${b.id}`}
+					>
 						<h2 id={`t-${b.id}`} class="proposito__etiqueta titulo">
 							<span class="proposito__num" aria-hidden="true">
 								{String(i + 1).padStart(2, '0')}
@@ -80,7 +84,7 @@ const formas = [
 		)
 	}
 
-	<section class="hacemos" aria-labelledby="t-hacemos">
+	<section class="hacemos" aria-labelledby="t-hacemos" data-revelar>
 		<div class="contenedor hacemos__fila">
 			<div class="hacemos__cabeza">
 				<p class="kicker">Cómo crecemos</p>
@@ -88,8 +92,8 @@ const formas = [
 			</div>
 			<ul class="formas">
 				{
-					formas.map((f) => (
-						<li class="forma">
+					formas.map((f, i) => (
+						<li class="forma" style={`--i:${i}`}>
 							<h3 class="forma__nombre titulo">{f.nombre}</h3>
 							<p class="forma__texto">{f.texto}</p>
 						</li>
@@ -101,10 +105,18 @@ const formas = [
 
 	{
 		sitio.historia && (
-			<section class="seccion" aria-labelledby="t-historia">
+			<section class="seccion" aria-labelledby="t-historia" data-revelar>
 				<div class="lectura">
 					<h2 id="t-historia" class="seccion__titulo titulo">Nuestra historia</h2>
 					<div class="prose" set:html={sitio.historia} />
+					<a class="historia-legado" href="/equipo#legado">
+						<span class="historia-legado__etiqueta">Legado</span>
+						<span class="historia-legado__texto">
+							<strong>Quienes abrieron camino</strong>
+							<span>Conoce a la exdirectiva que impulsó los inicios de LEAD UPN Trujillo</span>
+						</span>
+						<span class="historia-legado__ir flechas" aria-hidden="true">Ver en Equipo</span>
+					</a>
 				</div>
 			</section>
 		)
@@ -112,7 +124,7 @@ const formas = [
 
 	{
 		pilares.length > 0 && (
-			<section class="seccion contenedor" aria-labelledby="t-pilares">
+			<section class="seccion contenedor" aria-labelledby="t-pilares" data-revelar>
 				<div class="pilares__cabeza">
 					<p class="kicker">Explore</p>
 					<h2 id="t-pilares" class="titulo">
@@ -126,6 +138,33 @@ const formas = [
 
 	<Unete />
 </Layout>
+
+<script>
+	// Revelado suave al hacer scroll para las secciones de Nosotros (solo opacity + transform).
+	const bloques = document.querySelectorAll<HTMLElement>('[data-revelar]');
+	const sinAnima = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+	if (bloques.length && !sinAnima && 'IntersectionObserver' in window) {
+		const obs = new IntersectionObserver(
+			(entradas) => {
+				for (const e of entradas) {
+					if (!e.isIntersecting) continue;
+					const el = e.target as HTMLElement;
+					obs.unobserve(el);
+					el.dataset.revelarEstado = 'activa';
+				}
+			},
+			{ threshold: 0.08, rootMargin: '0px 0px -5% 0px' },
+		);
+
+		for (const el of bloques) {
+			if (el.getBoundingClientRect().top > window.innerHeight * 0.94) {
+				el.dataset.revelarEstado = 'espera';
+				obs.observe(el);
+			}
+		}
+	}
+</script>
 
 <style>
 	.cabeza {
@@ -215,7 +254,10 @@ const formas = [
 	}
 	@media (hover: hover) and (pointer: fine) {
 		.proposito__bloque:hover {
-			transform: translateY(-2px);
+			transform: translateY(-4px);
+		}
+		.proposito__bloque:hover .proposito__num {
+			transform: scale(1.06);
 		}
 	}
 	.proposito__bloque--vision {
@@ -244,6 +286,7 @@ const formas = [
 		font-size: 1rem;
 		letter-spacing: 0.04em;
 		line-height: 1;
+		transition: transform var(--t-rapida) var(--ease-out);
 	}
 	.proposito__texto {
 		font-size: clamp(1rem, 1.6vw, 1.0625rem);
@@ -345,5 +388,131 @@ const formas = [
 
 	.lectura .seccion__titulo {
 		margin-bottom: 1.25rem;
+	}
+
+	/* Enlace contextual hacia la sección Legado en /equipo */
+	.historia-legado {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.875rem 1.5rem;
+		margin-top: 2.25rem;
+		padding: 1.25rem 1.5rem;
+		border-radius: 1rem;
+		background: var(--blanco);
+		border: 1px solid var(--linea);
+		text-decoration: none;
+		transition:
+			transform var(--t-media) var(--ease-out),
+			border-color var(--t-rapida) ease,
+			box-shadow var(--t-media) var(--ease-out);
+	}
+	@media (hover: hover) and (pointer: fine) {
+		.historia-legado:hover {
+			transform: translateY(-2px);
+			border-color: var(--morado-claro);
+			box-shadow: var(--sombra);
+		}
+		.historia-legado:hover .historia-legado__ir::after {
+			transform: translateX(4px);
+		}
+	}
+	.historia-legado:active {
+		transform: scale(0.99);
+		transition-duration: var(--t-rapida);
+	}
+	.historia-legado__etiqueta {
+		font-size: 0.75rem;
+		font-weight: 600;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--morado);
+		background: var(--lavanda);
+		padding: 0.25rem 0.65rem;
+		border-radius: 999px;
+	}
+	.historia-legado__texto {
+		display: grid;
+		gap: 0.15rem;
+		flex: 1 1 16rem;
+	}
+	.historia-legado__texto strong {
+		font-size: 1.05rem;
+		color: var(--marino);
+	}
+	.historia-legado__texto span {
+		font-size: 0.875rem;
+		color: var(--tinta-suave);
+	}
+	.historia-legado__ir {
+		font-weight: 600;
+		font-size: 0.9375rem;
+		color: var(--magenta);
+	}
+
+	/* ---------- Motion de entrada y scroll (solo transform + opacity) ---------- */
+	@keyframes nosotros-subir {
+		from {
+			opacity: 0;
+			transform: translateY(14px);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0);
+		}
+	}
+
+	.cabeza__titulo,
+	.cabeza__lado {
+		animation: nosotros-subir 420ms var(--ease-out) both;
+	}
+	.cabeza__lado {
+		animation-delay: 90ms;
+	}
+	.siglas li {
+		animation: nosotros-subir 360ms var(--ease-out) calc(150ms + var(--i, 0) * 55ms) both;
+	}
+	.proposito__bloque {
+		animation: nosotros-subir 440ms var(--ease-out) calc(140ms + var(--i, 0) * 90ms) both;
+	}
+
+	/* Estado inicial solo cuando el JS confirma que está debajo del fold */
+	[data-revelar][data-revelar-estado='espera'] {
+		opacity: 0;
+		transform: translateY(18px);
+	}
+	[data-revelar][data-revelar-estado='activa'] {
+		opacity: 1;
+		transform: translateY(0);
+		transition:
+			opacity 440ms var(--ease-out),
+			transform 440ms var(--ease-out);
+	}
+
+	[data-revelar][data-revelar-estado='espera'] .forma {
+		opacity: 0;
+		transform: translateY(14px);
+	}
+	[data-revelar][data-revelar-estado='activa'] .forma {
+		opacity: 1;
+		transform: translateY(0);
+		transition:
+			opacity 400ms var(--ease-out) calc(var(--i, 0) * 70ms),
+			transform 400ms var(--ease-out) calc(var(--i, 0) * 70ms);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.cabeza__titulo,
+		.cabeza__lado,
+		.siglas li,
+		.proposito__bloque {
+			animation: none;
+		}
+		[data-revelar][data-revelar-estado='espera'],
+		[data-revelar][data-revelar-estado='espera'] .forma {
+			opacity: 1;
+			transform: none;
+		}
 	}
 </style>
