@@ -8,6 +8,8 @@ import { equipoLd, miembrosOrgLd, migas, paginaLd, slugTexto } from '../lib/seo'
 
 const [sitio, pilares, equipo] = await Promise.all([getSitio(), getPilares(), getEquipo()]);
 const legado = equipo.filter((m) => m.data.esLegado);
+// Evita repetir "Nuestra historia" si el texto del CMS arranca con ese mismo título.
+const historiaHtml = sitio.historia.replace(/^\s*<p>\s*Nuestra historia\s*<\/p>\s*/i, '');
 
 const iniciales = (n: string) =>
 	n
@@ -132,6 +134,9 @@ const formas = [
 				{
 					formas.map((f, i) => (
 						<li class="forma" style={`--i:${i}`}>
+							<span class="forma__num titulo" aria-hidden="true">
+								{String(i + 1).padStart(2, '0')}
+							</span>
 							<h3 class="forma__nombre titulo">{f.nombre}</h3>
 							<p class="forma__texto">{f.texto}</p>
 						</li>
@@ -142,16 +147,25 @@ const formas = [
 	</section>
 
 	{
-		sitio.historia && (
+		historiaHtml && (
 			<section class="seccion historia" aria-labelledby="t-historia" data-seccion="explore" data-revelar>
-				<div class="lectura">
+				<div class="contenedor historia__grid">
 					<div class="historia__cabeza">
 						<p class="kicker">Origen</p>
 						<h2 id="t-historia" class="seccion__titulo titulo">
 							Nuestra <span class="caja caja--marino">historia</span>
 						</h2>
+						<p class="historia__nota">
+							De la iniciativa estudiantil a una comunidad que conecta liderazgo, tecnología y propósito en Trujillo.
+						</p>
+						<div class="historia__sello">
+							<span class="historia__punto" aria-hidden="true" />
+							<span>Chapter of LEAD Americas · UPN Trujillo</span>
+						</div>
 					</div>
-					<div class="prose" set:html={sitio.historia} />
+					<article class="historia__tarjeta">
+						<div class="prose" set:html={historiaHtml} />
+					</article>
 				</div>
 			</section>
 		)
@@ -178,30 +192,30 @@ const formas = [
 							const altFoto = `${m.data.nombre}${m.data.cargo ? `, ${m.data.cargo}` : ''} — LEAD UPN Trujillo`;
 							return (
 								<li class="legado__item" id={slugTexto(m.data.nombre)} style={`--i:${j}`}>
-									<div class="legado__marco" style={`--giro:${j % 2 === 0 ? '-1.5deg' : '1.5deg'}`}>
-										{m.data.foto ? (
-											<img
-												class="legado__foto"
-												src={m.data.foto.src}
-												srcset={m.data.foto.srcset || undefined}
-												sizes="(min-width: 48rem) 20rem, 75vw"
-												width={m.data.foto.width ?? undefined}
-												height={m.data.foto.height ?? undefined}
-												alt={altFoto}
-												loading="lazy"
-												decoding="async"
-											/>
-										) : (
-											<span class="legado__iniciales titulo" aria-hidden="true">
-												{iniciales(m.data.nombre)}
-											</span>
-										)}
+									<div class="legado__media">
+										<div class="legado__marco" style={`--giro:${j % 2 === 0 ? '-1.5deg' : '1.5deg'}`}>
+											{m.data.foto ? (
+												<img
+													class="legado__foto"
+													src={m.data.foto.src}
+													srcset={m.data.foto.srcset || undefined}
+													sizes="(min-width: 48rem) 20rem, 75vw"
+													width={m.data.foto.width ?? undefined}
+													height={m.data.foto.height ?? undefined}
+													alt={altFoto}
+													loading="lazy"
+													decoding="async"
+												/>
+											) : (
+												<span class="legado__iniciales titulo" aria-hidden="true">
+													{iniciales(m.data.nombre)}
+												</span>
+											)}
+										</div>
+										{m.data.periodo && <span class="legado__periodo">{m.data.periodo}</span>}
 									</div>
 									<div class="legado__texto">
-										<div class="legado__meta">
-											{m.data.cargo && <p class="legado__cargo">{m.data.cargo}</p>}
-											{m.data.periodo && <span class="legado__periodo">{m.data.periodo}</span>}
-										</div>
+										{m.data.cargo && <p class="legado__cargo">{m.data.cargo}</p>}
 										<h3 class="legado__nombre titulo">{m.data.nombre}</h3>
 										{m.data.bio && <p class="legado__bio">{m.data.bio}</p>}
 										{redes.length > 0 && (
@@ -301,13 +315,13 @@ const formas = [
 		color: var(--blanco);
 	}
 	.cabeza h1 {
-		font-size: clamp(3.25rem, 9vw, 7.5rem);
-		line-height: 1;
+		font-size: clamp(3rem, 8.5vw, 7.25rem);
+		line-height: 1.08;
 	}
 	.cabeza__lado {
 		display: grid;
-		gap: 1.25rem;
-		flex: 0 1 min(100%, 26rem);
+		gap: 1.35rem;
+		flex: 0 1 min(100%, 27rem);
 		padding-bottom: 0.5rem;
 	}
 	.cabeza__texto {
@@ -321,25 +335,36 @@ const formas = [
 		padding: 0;
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.5rem 1.5rem;
-		font-size: 1rem;
-		color: var(--morado-claro);
+		gap: 0.55rem;
+		font-size: 0.9375rem;
+		color: rgb(255 255 255 / 0.88);
+	}
+	.siglas li {
+		display: inline-flex;
+		align-items: baseline;
+		padding: 0.35rem 0.85rem;
+		border-radius: 999px;
+		background: rgb(255 255 255 / 0.08);
+		border: 1px solid rgb(255 255 255 / 0.14);
+		backdrop-filter: blur(10px);
+		-webkit-backdrop-filter: blur(10px);
 	}
 	.siglas strong {
 		font-family: var(--f-display);
 		font-weight: 400;
-		font-size: 1.6rem;
+		font-size: 1.35rem;
 		line-height: 1;
 		color: var(--blanco);
-		margin-right: 0.05em;
+		margin-right: 0.06em;
 	}
 
-	/* Misión y visión: dos bloques grandes que montan sobre la cabecera */
+	/* Misión y visión: tarjetas con sombras en capas y bordes sutiles */
 	.proposito {
 		display: grid;
-		gap: 1.25rem;
+		gap: 1.35rem;
 		margin-top: clamp(-4rem, -7vw, -2.5rem);
 		position: relative;
+		z-index: 2;
 	}
 	@media (min-width: 52rem) {
 		.proposito {
@@ -350,24 +375,38 @@ const formas = [
 		display: grid;
 		align-content: start;
 		gap: 1.25rem;
-		padding: clamp(1.5rem, 4vw, 2.5rem);
+		padding: clamp(1.6rem, 4vw, 2.5rem);
 		border-radius: 1.5rem;
 		background: var(--blanco);
-		box-shadow: 0 24px 48px -24px rgb(22 26 78 / 0.35);
+		border: 1px solid rgb(22 26 78 / 0.08);
+		box-shadow:
+			0 1px 2px rgb(22 26 78 / 0.05),
+			0 12px 24px -10px rgb(22 26 78 / 0.14),
+			0 28px 52px -24px rgb(22 26 78 / 0.22);
 		position: relative;
-		transition: transform var(--t-media) var(--ease-out);
+		overflow: hidden;
+		transition:
+			transform var(--t-media) var(--ease-out),
+			box-shadow var(--t-media) var(--ease-out);
 	}
 	@media (hover: hover) and (pointer: fine) {
 		.proposito__bloque:hover {
 			transform: translateY(-4px);
+			box-shadow:
+				0 2px 4px rgb(22 26 78 / 0.06),
+				0 18px 32px -12px rgb(22 26 78 / 0.2),
+				0 36px 64px -24px rgb(22 26 78 / 0.26);
 		}
 		.proposito__bloque:hover .proposito__num {
 			transform: scale(1.06);
 		}
 	}
 	.proposito__bloque--vision {
-		background: var(--marino);
+		background:
+			radial-gradient(80% 90% at 100% 0%, rgb(140 63 209 / 0.26), transparent 62%),
+			var(--marino);
 		color: var(--blanco);
+		border-color: rgb(255 255 255 / 0.14);
 	}
 	/* Título grande en Anton, con el número en una pastilla al lado */
 	.proposito__etiqueta {
@@ -405,15 +444,17 @@ const formas = [
 		opacity: 0.75;
 	}
 
-	/* Aprender haciendo: franja blanca con cuatro columnas separadas por filetes */
+	/* Aprender haciendo: tarjetas con profundidad y jerarquía responsive */
 	.hacemos {
 		background: var(--blanco);
 		margin-top: clamp(3rem, 8vw, 6rem);
-		padding-block: clamp(3rem, 8vw, 6rem);
+		padding-block: clamp(3.25rem, 8vw, 6rem);
+		border-top: 1px solid rgb(22 26 78 / 0.06);
+		border-bottom: 1px solid rgb(22 26 78 / 0.06);
 	}
 	.hacemos__fila {
 		display: grid;
-		gap: clamp(1.75rem, 4vw, 2.5rem);
+		gap: clamp(1.75rem, 4vw, 2.75rem);
 	}
 	.hacemos__cabeza {
 		display: grid;
@@ -421,8 +462,8 @@ const formas = [
 		justify-items: start;
 	}
 	.hacemos h2 {
-		font-size: clamp(2.75rem, 6vw, 5rem);
-		line-height: 0.95;
+		font-size: clamp(2.5rem, 6vw, 4.75rem);
+		line-height: 1.04;
 	}
 	.formas {
 		list-style: none;
@@ -430,52 +471,65 @@ const formas = [
 		padding: 0;
 		display: grid;
 		grid-template-columns: 1fr;
-		border-top: 2px solid var(--marino);
+		gap: 1rem;
 	}
 	.forma {
 		display: grid;
-		gap: 0.625rem;
+		gap: 0.65rem;
 		align-content: start;
-		padding: 1.5rem 0;
-		border-bottom: 1px solid var(--linea);
+		padding: clamp(1.25rem, 3vw, 1.65rem);
+		border-radius: 1.25rem;
+		background: var(--papel);
+		border: 1px solid rgb(22 26 78 / 0.08);
+		box-shadow:
+			0 1px 2px rgb(22 26 78 / 0.04),
+			0 8px 20px -12px rgb(22 26 78 / 0.14);
+		transition:
+			transform var(--t-media) var(--ease-out),
+			border-color var(--t-rapida) ease,
+			box-shadow var(--t-media) var(--ease-out);
+	}
+	@media (hover: hover) and (pointer: fine) {
+		.forma:hover {
+			transform: translateY(-3px);
+			border-color: rgb(140 63 209 / 0.35);
+			box-shadow:
+				0 2px 4px rgb(22 26 78 / 0.05),
+				0 16px 30px -14px rgb(22 26 78 / 0.22);
+		}
+	}
+	.forma__num {
+		display: inline-grid;
+		place-items: center;
+		justify-self: start;
+		padding: 0.25rem 0.55rem;
+		border-radius: 0.5rem;
+		background: var(--lavanda);
+		border: 1px solid rgb(140 63 209 / 0.16);
+		color: var(--morado);
+		font-size: 0.875rem;
+		letter-spacing: 0.05em;
+		line-height: 1;
 	}
 	.forma__nombre {
-		font-size: clamp(1.625rem, 3vw, 1.875rem);
-		line-height: 0.95;
-		color: var(--morado);
+		font-size: clamp(1.5rem, 3vw, 1.75rem);
+		line-height: 1.05;
+		color: var(--marino);
 	}
 	.forma__texto {
 		font-size: 0.9375rem;
+		line-height: 1.6;
 		color: var(--tinta-suave);
 	}
 	@media (min-width: 40rem) {
 		.formas {
 			grid-template-columns: repeat(2, 1fr);
-		}
-		.forma:nth-child(even) {
-			padding-left: 1.5rem;
-			border-left: 1px solid var(--linea);
-		}
-		.forma:nth-child(odd) {
-			padding-right: 1.5rem;
+			gap: 1.25rem;
 		}
 	}
 	@media (min-width: 64rem) {
 		.formas {
 			grid-template-columns: repeat(4, 1fr);
-		}
-		.forma,
-		.forma:nth-child(odd),
-		.forma:nth-child(even) {
-			padding: 1.75rem 1.5rem;
-			border-left: 1px solid var(--linea);
-		}
-		.forma:first-child {
-			padding-left: 0;
-			border-left: 0;
-		}
-		.forma:last-child {
-			padding-right: 0;
 		}
 	}
 
@@ -487,30 +541,111 @@ const formas = [
 		margin-bottom: clamp(1.75rem, 4vw, 2.5rem);
 	}
 	.pilares__cabeza h2 {
-		font-size: clamp(2.75rem, 6vw, 5rem);
-		line-height: 0.95;
+		font-size: clamp(2.5rem, 6vw, 4.75rem);
+		line-height: 1.04;
 	}
 
+	/* Nuestra historia: layout editorial en 2 columnas + tarjeta con profundidad */
+	.historia {
+		background:
+			radial-gradient(60% 70% at 95% 15%, rgb(179 148 244 / 0.16), transparent 60%),
+			var(--papel);
+	}
+	.historia__grid {
+		display: grid;
+		gap: clamp(1.75rem, 4vw, 3rem);
+		align-items: start;
+	}
+	@media (min-width: 60rem) {
+		.historia__grid {
+			grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr);
+			gap: clamp(2.5rem, 5vw, 4.5rem);
+		}
+		.historia__cabeza {
+			position: sticky;
+			top: 6.5rem;
+		}
+	}
 	.historia__cabeza {
 		display: grid;
-		gap: 0.875rem;
+		gap: 1rem;
 		justify-items: start;
-		margin-bottom: 1.5rem;
 	}
 	.historia__cabeza h2 {
-		font-size: clamp(2.5rem, 6vw, 4.25rem);
-		line-height: 0.95;
+		font-size: clamp(2.5rem, 5.5vw, 4.25rem);
+		line-height: 1.04;
+	}
+	.historia__nota {
+		font-size: 0.95rem;
+		line-height: 1.65;
+		color: var(--tinta-suave);
+		max-width: 24rem;
+	}
+	.historia__sello {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.55rem;
+		padding: 0.45rem 0.9rem;
+		border-radius: 999px;
+		background: rgb(255 255 255 / 0.72);
+		border: 1px solid rgb(22 26 78 / 0.1);
+		backdrop-filter: blur(10px);
+		-webkit-backdrop-filter: blur(10px);
+		font-size: 0.8125rem;
+		font-weight: 600;
+		color: var(--marino);
+		box-shadow: 0 4px 12px -6px rgb(22 26 78 / 0.15);
+	}
+	.historia__punto {
+		width: 0.55rem;
+		height: 0.55rem;
+		border-radius: 50%;
+		background: var(--degradado);
+		flex-shrink: 0;
+	}
+	.historia__tarjeta {
+		position: relative;
+		padding: clamp(1.5rem, 4vw, 2.75rem);
+		border-radius: 1.5rem;
+		background: rgb(255 255 255 / 0.88);
+		border: 1px solid rgb(22 26 78 / 0.08);
+		backdrop-filter: blur(12px);
+		-webkit-backdrop-filter: blur(12px);
+		box-shadow:
+			0 1px 2px rgb(22 26 78 / 0.04),
+			0 14px 28px -12px rgb(22 26 78 / 0.14),
+			0 32px 60px -28px rgb(22 26 78 / 0.2);
+		overflow: hidden;
+	}
+	.historia__tarjeta::before {
+		content: '';
+		position: absolute;
+		inset: 0 auto 0 0;
+		width: 4px;
+		background: var(--degradado-vertical);
+	}
+	.historia__tarjeta :global(.prose) {
+		max-width: 100%;
+	}
+	.historia__tarjeta :global(.prose > p:first-of-type) {
+		font-size: clamp(1.0625rem, 1.8vw, 1.1875rem);
+		line-height: 1.75;
+		color: var(--marino);
+		font-weight: 500;
 	}
 
 	/* ---------- Legado (Exdirectiva debajo de Nuestra historia) ---------- */
 	.legado {
-		background: var(--blanco);
-		border-top: 1px solid var(--linea);
-		padding-block: clamp(3.25rem, 8vw, 5.5rem);
+		background:
+			radial-gradient(55% 65% at 10% 15%, rgb(240 96 106 / 0.08), transparent 60%),
+			radial-gradient(55% 65% at 90% 85%, rgb(140 63 209 / 0.08), transparent 60%),
+			var(--blanco);
+		border-top: 1px solid rgb(22 26 78 / 0.08);
+		padding-block: clamp(3.5rem, 8vw, 6rem);
 	}
 	.legado__cuerpo {
 		display: grid;
-		gap: clamp(2rem, 5vw, 3rem);
+		gap: clamp(2rem, 5vw, 3.25rem);
 	}
 	.legado__cabeza {
 		display: flex;
@@ -526,11 +661,12 @@ const formas = [
 	}
 	.legado__cabeza h2 {
 		font-size: clamp(2.5rem, 6vw, 4.5rem);
-		line-height: 0.95;
+		line-height: 1.04;
 	}
 	.legado__bajada {
 		max-width: 28rem;
 		font-size: 1rem;
+		line-height: 1.65;
 		color: var(--tinta-suave);
 	}
 	.legado__lista {
@@ -538,37 +674,72 @@ const formas = [
 		margin: 0;
 		padding: 0;
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
-		gap: clamp(1.75rem, 4vw, 2.5rem);
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 19.5rem), 1fr));
+		gap: clamp(1.5rem, 3.5vw, 2.25rem);
 	}
 	.legado__item {
-		display: grid;
-		gap: 1.25rem;
-		align-content: start;
-		padding: clamp(1.25rem, 3vw, 1.75rem);
-		border-radius: 1.25rem;
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		gap: 1.35rem;
+		padding: clamp(1.35rem, 3vw, 1.85rem);
+		border-radius: 1.5rem;
 		background: var(--papel);
-		border: 1px solid var(--linea);
+		border: 1px solid rgb(22 26 78 / 0.08);
+		box-shadow:
+			0 1px 2px rgb(22 26 78 / 0.04),
+			0 12px 24px -12px rgb(22 26 78 / 0.14),
+			0 28px 48px -24px rgb(22 26 78 / 0.18);
+		overflow: hidden;
 		transition:
 			transform var(--t-media) var(--ease-out),
+			border-color var(--t-rapida) ease,
 			box-shadow var(--t-media) var(--ease-out);
+	}
+	.legado__item::before {
+		content: '';
+		position: absolute;
+		inset: 0 0 auto 0;
+		height: 3px;
+		background: var(--degradado);
+		opacity: 0.75;
+		transition: opacity var(--t-rapida) ease;
 	}
 	@media (hover: hover) and (pointer: fine) {
 		.legado__item:hover {
-			transform: translateY(-4px);
-			box-shadow: var(--sombra);
+			transform: translateY(-5px);
+			border-color: rgb(140 63 209 / 0.28);
+			box-shadow:
+				0 2px 4px rgb(22 26 78 / 0.05),
+				0 20px 36px -14px rgb(22 26 78 / 0.2),
+				0 38px 64px -26px rgb(22 26 78 / 0.24);
+		}
+		.legado__item:hover::before {
+			opacity: 1;
 		}
 		.legado__item:hover .legado__marco {
 			transform: rotate(0deg) scale(1.02);
 		}
 	}
+	.legado__media {
+		position: relative;
+		align-self: center;
+		width: min(100%, 15.5rem);
+	}
+	@media (min-width: 48rem) {
+		.legado__media {
+			align-self: flex-start;
+		}
+	}
 	.legado__marco {
 		aspect-ratio: 4 / 5;
-		max-width: 15rem;
-		border: 0.5rem solid var(--blanco);
-		border-radius: 0.375rem;
+		width: 100%;
+		border: 0.45rem solid var(--blanco);
+		border-radius: 0.625rem;
 		background: var(--marino);
-		box-shadow: 0 18px 36px -18px rgb(22 26 78 / 0.45);
+		box-shadow:
+			0 8px 18px -8px rgb(22 26 78 / 0.35),
+			0 20px 36px -18px rgb(22 26 78 / 0.4);
 		transform: rotate(var(--giro, -1.5deg));
 		overflow: hidden;
 		transition: transform var(--t-panel) var(--ease-out);
@@ -592,43 +763,52 @@ const formas = [
 		background-clip: text;
 		color: transparent;
 	}
-	.legado__texto {
-		display: grid;
-		gap: 0.5rem;
+	.legado__periodo {
+		position: absolute;
+		left: 0.75rem;
+		bottom: 0.75rem;
+		z-index: 2;
+		font-size: 0.72rem;
+		font-weight: 600;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--blanco);
+		background: rgb(11 14 51 / 0.72);
+		border: 1px solid rgb(255 255 255 / 0.24);
+		backdrop-filter: blur(10px);
+		-webkit-backdrop-filter: blur(10px);
+		padding: 0.28rem 0.75rem;
+		border-radius: 999px;
+		box-shadow: 0 6px 16px -6px rgb(11 14 51 / 0.6);
 	}
-	.legado__meta {
+	.legado__texto {
 		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.5rem;
+		flex-direction: column;
+		gap: 0.45rem;
+		flex: 1;
 	}
 	.legado__cargo {
-		font-weight: 600;
-		color: var(--marino);
-	}
-	.legado__periodo {
-		font-size: 0.75rem;
-		font-weight: 600;
-		letter-spacing: 0.06em;
+		font-size: 0.8125rem;
+		font-weight: 700;
+		letter-spacing: 0.08em;
 		text-transform: uppercase;
-		color: var(--morado);
-		background: var(--lavanda);
-		padding: 0.2rem 0.6rem;
-		border-radius: 999px;
+		color: var(--magenta);
 	}
 	.legado__nombre {
-		font-size: 2rem;
-		line-height: 1.05;
+		font-size: clamp(1.75rem, 3.2vw, 2.05rem);
+		line-height: 1.06;
+		color: var(--marino);
 	}
 	.legado__bio {
 		font-size: 0.9375rem;
-		line-height: 1.65;
+		line-height: 1.68;
 		color: var(--tinta-suave);
+		margin-top: 0.2rem;
 	}
 	.legado__redes {
 		list-style: none;
-		margin: 0.4rem 0 0;
-		padding: 0;
+		margin: auto 0 0;
+		padding: 0.75rem 0 0;
 		display: flex;
 		gap: 0.6rem;
 	}
