@@ -125,14 +125,14 @@ export function slugTexto(texto: string): string {
  * Cada `Person` tiene `@id` y `url` con ancla, foto autorizada, `worksFor` + `memberOf`
  * hacia LEAD UPN Trujillo y afiliación a UPN para reforzar el gráfico de entidades de Google.
  */
-export function equipoLd(miembros: PersonaLdInput[], base = SITIO_URL) {
+export function equipoLd(miembros: PersonaLdInput[], base = SITIO_URL, ruta = '/equipo') {
 	const org = { '@id': absoluta('/#organizacion', base) };
 	const upn = { '@type': 'CollegeOrUniversity', name: 'Universidad Privada del Norte', url: 'https://www.upn.edu.pe' };
 	return {
 		'@type': 'ItemList',
 		name: `Equipo de ${NOMBRE}`,
 		itemListElement: miembros.map((m, i) => {
-			const urlPersona = `${absoluta('/equipo', base)}#${m.slug}`;
+			const urlPersona = `${absoluta(ruta, base)}#${m.slug}`;
 			return {
 				'@type': 'ListItem',
 				position: i + 1,
@@ -153,9 +153,9 @@ export function equipoLd(miembros: PersonaLdInput[], base = SITIO_URL) {
 	};
 }
 
-/** Referencias `@id` de miembros para enlazar `Organization.member` bidireccionalmente. */
-export function miembrosOrgLd(miembros: Pick<PersonaLdInput, 'slug'>[], base = SITIO_URL) {
-	return miembros.map((m) => ({ '@id': `${absoluta('/equipo', base)}#${m.slug}` }));
+/** Referencias `@id` de miembros para enlazar `Organization.member` o `alumni` bidireccionalmente. */
+export function miembrosOrgLd(miembros: Pick<PersonaLdInput, 'slug'>[], base = SITIO_URL, ruta = '/equipo') {
+	return miembros.map((m) => ({ '@id': `${absoluta(ruta, base)}#${m.slug}` }));
 }
 
 /** Rutas de navegación (BreadcrumbList). La última miga es la página actual. */

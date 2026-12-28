@@ -71,7 +71,7 @@ export const miembroType = defineType({
 			title: '🏛️ ¿Es exdirectiva / legado?',
 			type: 'boolean',
 			description:
-				'Actívalo para expresidentas, exvicepresidentas, ex-chiefs o fundadoras. Aparecerán en la sección Legado de /equipo.',
+				'Actívalo para expresidentas, exvicepresidentas, ex-chiefs o fundadoras. Aparecerán en la sección Legado de /nosotros.',
 			initialValue: false,
 		}),
 		defineField({
