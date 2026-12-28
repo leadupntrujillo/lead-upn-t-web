@@ -17,7 +17,7 @@
     "iconos": "node scripts/iconos.mjs",
     "studio:dev": "pnpm --dir studio dev",
     "studio:build": "pnpm --dir studio build",
-    "studio:deploy": "pnpm --dir studio deploy"
+    "studio:deploy": "pnpm --dir studio run deploy"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.19",
